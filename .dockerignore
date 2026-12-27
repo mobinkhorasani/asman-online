@@ -1,0 +1,6 @@
+node_modules
+local-data-v2
+runtime
+.git
+logs
+*.sqlite-shm

@@ -1,0 +1,4 @@
+Brand assets used in the vehicle picker:
+MVM: https://www.autolooks.net/uploads/6/4/5/5/6455546/mvm-logo_orig.jpg
+FOWNIX: https://fownix.navakhodro.com/wp-content/uploads/2024/11/Fownix-logo-layout-1024x682.png
+XTRIM: https://xtrim.navakhodro.com/wp-content/uploads/2024/11/XTRIM-LOGO-1024x223.webp

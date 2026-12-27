@@ -1,0 +1,6 @@
+/* Off-line brand layer. No scripts, layout selectors, roles or statuses are rewritten. */
+@font-face{font-family:AsmanVazir;src:url('/assets/Vazir.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:AsmanVazir;src:url('/assets/Vazir-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+:root, body{font-family:AsmanVazir,Tahoma,sans-serif}
+html:not([data-theme=dark]) body:not(.dark){--primary:#285dba;--primary-hi:#174999;--primary-tint:#e7f0ff;--asman-accent:#285dba}
+button,input,textarea,select{font-family:inherit}

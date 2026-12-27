@@ -1,0 +1,1 @@
+var e=`force-dynamic`;async function t(){return Response.json({error:`نسخه جدید فعال شده؛ صفحه را تازه کنید.`},{status:410})}var n=t;export{t as GET,n as POST,e as dynamic};

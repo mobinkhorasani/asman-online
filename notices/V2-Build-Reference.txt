@@ -1,0 +1,6 @@
+Asman Offline Desk V2
+Base booking: original v29 from fd59f75534c3830fa55d348ed01c9b245c3e0782, original workflows, local authorization + shell-entry bridge.
+Base stopped-vehicle workflow: original v50 from 00bf5e64a0120f4cf207f29917b4d038a0ef1cee, local user state replaced by secure branch persistence bridge.
+Base parts: licensed original catalog and analytic workflows. The historical stock/month records bundled in the previous release are intentionally omitted for clean local operations.
+New: one local identity and permission configuration, branch-scoped dashboards, stock, operational audit feeds.
+Booking original reference digest notices (if present) describe prior baseline only; V2 files have their own digests.

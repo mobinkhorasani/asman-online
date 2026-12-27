@@ -1,0 +1,29 @@
+.theme-foot{margin-block-start:auto;padding-block:12px 4px;position:sticky;bottom:0;background:inherit}
+#side:not([hidden]){display:flex;flex-direction:column}#side>*{flex-shrink:0}
+#theme-toggle{display:inline-grid;place-items:center;width:42px;height:42px}
+#theme-toggle .sun,.asman-dark #theme-toggle .moon{display:none}.asman-dark #theme-toggle .sun{display:block}
+@media screen{
+html.asman-dark{color-scheme:dark}
+html.asman-dark,html.asman-dark body{
+ --bg:#101a29;--soft:#101a29;--surface:#192637;--surface2:#223249;--panel:#192637;--panel2:#223249;
+ --pale:#253950;--fg:#e4edf9;--ink:#e4edf9;--text:#e4edf9;--muted:#b6c4d6;--line:#374b65;--edge:#374b65;
+ --outline:#425772;--asman-deep:#e4edf9;--asman-bg:#101a29;--asman-border:#394e68;--asman-muted:#bbcbdc;--blue:#8ebcff;--gold:#95c4ff;
+ background-color:#101a29!important;color:#e4edf9!important;
+}
+.asman-dark :is(#side,.top,.topbar,.report-box,.rotation-card,.rotation-metric,.rotation-class,.rotation-month,.card,.panel,.kpi,.stat-card,.meta-chip,.stock-panel,.stock-card,.desk-card,.nav-btn,.quiet,.side-tree,.side-head,.modal,.modal-card,.dropdown,dialog,.view-grid button,.meta-box,.detail-group,.filters,.toolbar,.periodbar,.tabs,.section-buttons,.dategroup,article,.section-card,.sheet,.bg-white){background:#192637!important;border-color:#374b65!important;color:#e4edf9!important}
+.asman-dark :is(input,textarea,select,option,button:not(.primary):not([aria-pressed=true]),th,.rotation-highlight,.entry,.pill,.brand,.detail-field,.dateinfo,.notice,.banner,.callout,.track,#chart-cases li button){background-color:#223249!important;border-color:#425772!important;color:#e4edf9!important}
+.asman-dark :is(.side-nav-button[aria-current=page],button[aria-pressed=true],button.active,.tab-btn.active,.nav-btn.active){background:#294b73!important;color:#eaf3ff!important}
+.asman-dark :is(h1,h2,h3,h4,label,td,summary,.ct,.bar-name,.label,.brand h1,.table-title,.table-heading){color:#e4edf9}
+.asman-dark :is(p,small,.hint,.sub,.tiny,.cs,.muted,.subline,.mini-label,.eyebrow){color:#b6c4d6}
+.asman-dark a{color:#93bfff}.asman-dark :is(th,td){border-color:#374b65!important}
+.asman-dark :is(.tbl,.rotation-table,table,tbody,.staff-list,.record-filter,.side-tree>summary,.staff-report,.table-wrap,.bg-slate-50){background:#192637;color:#e4edf9}
+.asman-dark tr:nth-child(even)>td{background:#1e2d40;color:#e4edf9}
+.asman-dark tr:hover>td{background:#273c55!important}
+.asman-dark :focus-visible{outline:2px solid #9bcaff;outline-offset:2px}
+}
+
+
+@media screen{
+.asman-dark :is(header,aside,nav,.tile,.navpane,.metric-card,.finder,.booking,.stat,.summary,.ticket,.service,.capacity-day,.capacity-metric,.schedule-calendar,.day-card,.calendar-popover,.settings,.stock-dialog,.report-tabs,.operator-toolbar,.capacity-editor-box,.capacity-station,.capacity-filter-bar,.quick-inline-contact,.management-card,.global-message,.month-grid,.month-day,.month-weekday,.steps b,.allocation,.guided-issues,.service-total,.search,.inline-note,.badge,.float,.selected-services,.date-trigger,.modal .form-footer){background-color:#192637!important;background-image:none!important;border-color:#374b65!important;color:#e4edf9!important}
+.asman-dark :is(.tile b,.metric-card b,.stat strong,.selected-heading,.service strong,.side-nav-button,.side-tree>summary){color:#a7cdff!important}
+}

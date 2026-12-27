@@ -1,0 +1,6 @@
+Asman Offline Desk V2.1
+Stock module UX and functionality inspired by observable Anbara Pro 3.9.4 menus. No source, inventory, credentials, contacts, private records, or images from Anbara Pro are included.
+Additive stock SQLite schema upgrades. Other original module files and compiled booking build are unchanged from Offline V2.
+The only cross-module changes are an optional self password change, stock navigation into central audit/users, a new loopback port, and updated guides.
+Barcode: JsBarcode, MIT license, included with the stock module.
+The shipping ZIP does not contain test accounts or SQLite databases.

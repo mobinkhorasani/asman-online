@@ -1,0 +1,4 @@
+Windows Node.js v24.22.3 (see Node-LICENSE.txt).
+Cloudflare Miniflare and Workerd, versions pinned in package-lock.json; Cloudflare Workerd Apache 2.0.
+Vazir font (see Vazir-OFL.txt).
+Source reference: booking site v29 commit fd59f75534c3830fa55d348ed01c9b245c3e0782; vehicle follow-up v50 commit 00bf5e64a0120f4cf207f29917b4d038a0ef1cee; latest parts offline HTML with annual opening balance.

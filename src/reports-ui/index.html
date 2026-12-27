@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><meta charset="utf-8"><script src="/assets/persian-date.js"></script><script src="/assets/list-pages.js"></script><meta name="viewport" content="width=device-width, initial-scale=1"><title>مرکز گزارش</title>
+<link rel="stylesheet" href="/api/reports/theme.css">
+<body class="report-center">
+<header><div class="eyebrow">پایش عملکرد شعب</div><h1>مرکز گزارش</h1></header>
+<main>
+<section id="branch-box" class="report-box" aria-label="انتخاب شعبه">
+<label for="branch">شعبهٔ گزارش و مقصد ورود فایل</label>
+<select id="branch"><option>در حال دریافت شعبه‌ها</option></select>
+<p id="info" role="status" aria-live="polite"></p>
+</section>
+<nav id="views" class="view-grid" aria-label="نماهای داشبورد">
+<button type="button" data-view="dissatisfaction"><strong>داشبورد تحلیل نارضایتی</strong><small>پرونده‌ها، شکایات، نظرسنجی و کارنامهٔ مسئولین</small></button>
+<button type="button" data-view="9117"><strong>رضایت خدمات ۹۱۱۷</strong><small>تحلیل رضایت، پارتو و نمای خودرو؛ مقیاس ۰ تا ۱۰</small></button>
+</nav>
+<button type="button" id="open-upload" hidden>ورود فایل اکسل</button>
+<dialog id="upload" aria-labelledby="upload-title"><div class="dashboard-heading"><h2 id="upload-title">افزودن یا به‌روزرسانی داده با اکسل</h2><button type="button" id="close-upload" aria-label="بستن">×</button></div>
+<p>یکی از خروجی‌های خام آسمان، نظرسنجی آسیا خودرو یا نظرسنجی ۹۱۱۷ را بدون ویرایش بندازید. ردیف حذف‌شده از فایل به معنی حذف رکورد از بانک نیست.</p>
+<div class="upload-toolbar"><label for="workbook">فایل اکسل ⟵</label><input id="workbook" accept=".xlsx" type="file"><button id="preview" type="button">بررسی قبل از ثبت</button></div>
+<p id="result" role="status" aria-live="polite"></p>
+<div id="review" hidden>
+<h2>نتیجهٔ پیش‌نمایش</h2><p id="counts"></p>
+<div id="conflicts"></div>
+<button id="commit" type="button">ثبت موارد بررسی‌شده</button>
+</div>
+</dialog>
+<form id="report-range" class="report-box" hidden><label>از تاریخ<input name="from" inputmode="numeric" dir="ltr" placeholder="۱۴۰۵/۰۱/۰۱"></label><label>تا تاریخ<input name="to" inputmode="numeric" dir="ltr" placeholder="۱۴۰۵/۱۲/۲۹"></label><button>اعمال بازه</button><button type="button" id="clear-range">همهٔ تاریخ‌ها</button><span id="range-status" role="status">پرونده‌ها بر اساس تاریخ ترخیص و نظرسنجی‌ها بر اساس تاریخ تماس</span></form>
+<div class="report-box placeholder" id="placeholder">ابتدا شعبه و نمای دلخواه را انتخاب کنید.</div>
+<section id="dissatisfaction" class="report-box" hidden aria-labelledby="dashboard-title">
+  <div class="dashboard-heading">
+    <h2 id="dashboard-title">داشبورد تحلیل نارضایتی</h2>
+
+  </div>
+  <nav id="dashboard-sections" aria-label="بخش‌های تحلیل نارضایتی"></nav>
+  <div id="dashboard-modes" role="group" aria-label="نوع نمایش"></div>
+</section>
+<iframe id="asia" title="تحلیل نارضایتی" hidden></iframe>
+<iframe id="v4" title="کارنامه و جداول نارضایتی" hidden></iframe>
+<iframe id="report" title="داشبورد انتخاب‌شده" hidden></iframe>
+</main><script src="/api/reports/center.js"></script>
+</body></html>
