@@ -9,7 +9,7 @@ const roles=Object.freeze({
 });
 const rule={
  'booking-customer':['manager','supervisor','reception_operator','reception_specialist','customer_care'],
- 'booking-dealer':['manager','supervisor','reception_operator','reception_specialist','customer_care','gate'],
+ 'booking-dealer':['technical','manager','supervisor','reception_operator','reception_specialist','customer_care','gate'],
  vehicle:['manager','supervisor','commercial','technical','reception_operator','reception_specialist','customer_care','warehouse','warehouse_assistant','technician'],
  parts:['manager','supervisor','commercial','technical','reception_specialist','warehouse','warehouse_assistant','accountant','technician'],
  stock:['manager','supervisor','warehouse','warehouse_assistant','accountant'],
@@ -38,6 +38,8 @@ function createAccess(dir){
  CREATE INDEX IF NOT EXISTS audit_actor ON audit(uid,id);
  CREATE INDEX IF NOT EXISTS audit_action ON audit(event,id);
  INSERT OR IGNORE INTO branches VALUES('main','VIP فونیکس ۹۱۱۷'),('example-366','مدیران خودرو ۳۶۶');`);
+ if(!db.prepare('PRAGMA table_info(audit)').all().some(x=>x.name==='customer_search'))db.exec("ALTER TABLE audit ADD COLUMN customer_search TEXT NOT NULL DEFAULT ''");
+ if(!db.prepare('PRAGMA table_info(people)').all().some(x=>x.name==='edit_capacity'))db.exec('ALTER TABLE people ADD COLUMN edit_capacity INTEGER NOT NULL DEFAULT 0');
  if(!db.prepare('PRAGMA table_info(people)').all().some(x=>x.name==='menus'))db.exec('ALTER TABLE people ADD COLUMN menus TEXT');
  db.exec(`BEGIN IMMEDIATE;
   CREATE TABLE IF NOT EXISTS access_migrations(name TEXT PRIMARY KEY);
@@ -66,7 +68,7 @@ function createAccess(dir){
   if(persistSessions)db.prepare('DELETE FROM asman_sessions WHERE key=?').run(key);
  };
  // Allow only structured, operational data. Never copy forms, credentials, notes or message bodies.
- const allowedKeys=new Set(('id role enabled branch branchId module warehouse recordId action count kind from to status oldStatus destination document type number lines expiryDays leadDays beforeExpiryDays beforeLeadDays source minimum item code format rev key line partCode approvalStatus sheets records view added updated unchanged skipped orphan appointmentCode appointmentDate appointmentTime receptionistId').split(' '));
+ const allowedKeys=new Set(('customerName customerMobile id role enabled branch branchId module warehouse recordId action count kind from to status oldStatus destination document type number lines expiryDays leadDays beforeExpiryDays beforeLeadDays source minimum item code format rev key line partCode approvalStatus sheets records view added updated unchanged skipped orphan appointmentCode appointmentDate appointmentTime receptionistId').split(' '));
  function safeDetails(details){
    const out={};
    for(const [k,v] of Object.entries(details||{})){
@@ -75,11 +77,12 @@ function createAccess(dir){
    }
    return out;
  }
+ const customerKey=value=>String(value||'').normalize('NFKC').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)%16)).replace(/[\s\u200c-]+/g,'').toLowerCase();
  const audit=(u,event,details={})=>{
    const slim=safeDetails(details);
-   db.prepare('INSERT INTO audit(ts,uid,name,role,event,branch,details) VALUES(?,?,?,?,?,?,?)').run(new Date().toISOString(),u?.id??null,u?.name??null,u?.role??null,clean(event,90)||'operation',typeof (slim.branchId??slim.branch)==='string'?(slim.branchId??slim.branch):null,JSON.stringify(slim));
+   db.prepare('INSERT INTO audit(ts,uid,name,role,event,branch,details,customer_search) VALUES(?,?,?,?,?,?,?,?)').run(new Date().toISOString(),u?.id??null,u?.name??null,u?.role??null,clean(event,90)||'operation',typeof (slim.branchId??slim.branch)==='string'?(slim.branchId??slim.branch):null,JSON.stringify(slim),customerKey(slim.customerName)+" "+customerKey(slim.customerMobile));
  };
- const them=row=>row?{id:row.id,username:row.username,menus:row.menus==null?defaults[row.role]:defaults[row.role].filter(k=>JSON.parse(row.menus).includes(k)),name:row.name,role:row.role,branches:JSON.parse(row.branches),enabled:!!row.enabled}:null;
+ const them=row=>row?{id:row.id,username:row.username,menus:row.menus==null?defaults[row.role]:defaults[row.role].filter(k=>JSON.parse(row.menus).includes(k)),editCapacity:!!row.edit_capacity,name:row.name,role:row.role,branches:JSON.parse(row.branches),enabled:!!row.enabled}:null;
  const configured=()=>!!db.prepare('SELECT 1 FROM people LIMIT 1').get();
  const allBranches=()=>db.prepare('SELECT id,name FROM branches ORDER BY CASE id WHEN ? THEN 0 ELSE 1 END,name').all('main');
  const listBranches=u=>allBranches().filter(b=>allow(u,b.id));
@@ -136,8 +139,9 @@ function createAccess(dir){
    if(clashes)throw fail('نام کاربری یا نام نمایشی قبلاً استفاده شده است.',409);
    const salt=x.password?randomBytes(24).toString('hex'):prev.salt,hash=x.password?digest(x.password,salt).toString('hex'):prev.hash;
    const id=prev?.id??randomUUID();
-   const rev=prev?prev.rev+Number(prev.menus!==encoded||x.password||[usr,name,x.role,JSON.stringify(branches),+enabled].some((v,i)=>v!==[prev.username,prev.name,prev.role,prev.branches,prev.enabled][i])?1:0):1;
-   db.prepare('INSERT INTO people(id,username,name,role,branches,enabled,salt,hash,rev,menus) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET username=excluded.username,name=excluded.name,role=excluded.role,branches=excluded.branches,enabled=excluded.enabled,salt=excluded.salt,hash=excluded.hash,rev=excluded.rev,menus=excluded.menus').run(id,usr,name,x.role,JSON.stringify(branches),+enabled,salt,hash,rev,encoded);
+   const editCapacity=x.editCapacity===undefined?!!prev?.edit_capacity:x.editCapacity===true;
+   const rev=prev?prev.rev+Number(!!prev.edit_capacity!==editCapacity||prev.menus!==encoded||x.password||[usr,name,x.role,JSON.stringify(branches),+enabled].some((v,i)=>v!==[prev.username,prev.name,prev.role,prev.branches,prev.enabled][i])?1:0):1;
+   db.prepare('INSERT INTO people(id,username,name,role,branches,enabled,salt,hash,rev,menus,edit_capacity) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET username=excluded.username,name=excluded.name,role=excluded.role,branches=excluded.branches,enabled=excluded.enabled,salt=excluded.salt,hash=excluded.hash,rev=excluded.rev,menus=excluded.menus,edit_capacity=excluded.edit_capacity').run(id,usr,name,x.role,JSON.stringify(branches),+enabled,salt,hash,rev,encoded,+editCapacity);
    const row=db.prepare('SELECT * FROM people WHERE id=?').get(id);
    audit(actor||them(row),first?'system.initialized':prev?'user.updated':'user.created',{id,role:x.role,enabled,count:(menus||ceiling).length});
    return row;
@@ -216,9 +220,10 @@ function createAccess(dir){
     const since=dayBelow?dayBelow+'T00:00:00+03:30':'';
     const until=dayAbove?dayAbove+'T23:59:59.999+03:30':'';
     const toISO=s=>s&&!Number.isNaN(Date.parse(s))?new Date(s).toISOString():'';
-    const rows=db.prepare(`SELECT * FROM audit WHERE (?='' OR uid=?) AND (?='' OR branch=?) AND (?='' OR instr(event,?)>0)
+    const customer=customerKey(filt.get('customer')).slice(0,140);
+    const rows=db.prepare(`SELECT * FROM audit WHERE (?='' OR instr(customer_search,?)>0) AND (?='' OR uid=?) AND (?='' OR branch=?) AND (?='' OR instr(event,?)>0)
       AND (?='' OR substr(event,1,instr(event,'.')-1)=?) AND (?='' OR event=?) AND (?='' OR ts>=?) AND (?='' OR ts<=?) AND id<? ORDER BY id DESC LIMIT 201`)
-     .all(userId,userId,branch,branch,event,event,moduleId,moduleId,action,action,toISO(since),toISO(since),toISO(until),toISO(until),Math.max(1,Number(filt.get('cursor')||Number.MAX_SAFE_INTEGER)||Number.MAX_SAFE_INTEGER));
+     .all(customer,customer,userId,userId,branch,branch,event,event,moduleId,moduleId,action,action,toISO(since),toISO(since),toISO(until),toISO(until),Math.max(1,Number(filt.get('cursor')||Number.MAX_SAFE_INTEGER)||Number.MAX_SAFE_INTEGER));
     json(res,{rows:rows.slice(0,200).map(r=>({...r,details:safeDetails(JSON.parse(r.details))})),next:rows.length>200?rows[199].id:null});return true;
   }
   return false;

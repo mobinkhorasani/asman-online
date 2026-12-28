@@ -65,7 +65,7 @@ const allowedBooking={
  senior:['management','appointments','gate','messageSettings','messages','blocklist','settings','activities','issueReview','vehicles','receptionists'],
  manager:['management','appointments','gate','messageSettings','messages','settings','activities','issueReview','receptionists'],
  supervisor:['management','appointments','gate','messages'],
- reception_operator:['appointments','gate'],reception_specialist:['appointments','gate','issueReview'],customer_care:['appointments','messages'],gate:['gate']
+ technical:['activities'],reception_operator:['appointments','gate'],reception_specialist:['appointments','gate','issueReview'],customer_care:['appointments','messages'],gate:['gate']
 };
 let bookingTabs=null,customerEligible=null,globalBranch='',sectionName='';
 const expanded=new Set();
@@ -337,7 +337,7 @@ function editMenus(a={}){
 function editUser(obj){
  uf.reset();const a=obj||{};
  for(const k of ['id','name','username'])uField(k).value=a[k]||'';
- uField('role').value=a.role||'warehouse';uField('enabled').checked=a.enabled!==false;
+ uField('role').value=a.role||'warehouse';uField('enabled').checked=a.enabled!==false;uField('editCapacity').checked=a.editCapacity===true;
  uField('password').required=!a.id;id('editor-title').textContent=a.id?'ویرایش حساب':'تعریف کاربر';
  const fs=id('branch-options');fs.replaceChildren(create('legend','شعبه‌های مجاز'));
  for(const b of staff.branches){const lab=create('label',undefined,'branch-check'), ck=create('input');ck.type='checkbox';ck.name='branch';ck.value=b.id;ck.checked=a.branches?.includes(b.id)||false;lab.append(ck,document.createTextNode(b.name));fs.append(lab)}
@@ -353,7 +353,7 @@ uField('role').onchange=()=>{id('branch-options').hidden=uField('role').value===
 id('new-user').onclick=()=>editUser();
 uf.onsubmit=async e=>{e.preventDefault();clearError();try{
  const a={};for(const k of ['id','name','username','role','password'])a[k]=uField(k).value;
- a.menus=[...uf.querySelectorAll('[name=menu]:checked')].map(e=>e.value);a.enabled=uField('enabled').checked;a.branches=[...uf.querySelectorAll('[name=branch]:checked')].map(x=>x.value);
+ a.menus=[...uf.querySelectorAll('[name=menu]:checked')].map(e=>e.value);a.enabled=uField('enabled').checked;a.editCapacity=uField('editCapacity').checked;a.branches=[...uf.querySelectorAll('[name=branch]:checked')].map(x=>x.value);
  const r=await req('/shell/users',a);if(r.user.id===session.user.id){session=await req('/shell/session');id('frames').replaceChildren();bookingTabs=null;customerEligible=null;branchOptions();updateNav()}await openUsers(r.user.id);id('users-status').textContent='حساب ذخیره شد.';
  }catch(e){error(e)}};
 id('clear-branch').onclick=()=>{id('branch-form').elements.namedItem('id').readOnly=false};
@@ -361,7 +361,7 @@ id('branch-form').onsubmit=async e=>{e.preventDefault();clearError();try{await r
 const af=id('audit-form');
 const events={
  'booking.customer.open':'باز کردن پنل مشتری','booking.dealer.open':'باز کردن نوبت‌دهی نمایندگی','vehicle.open':'باز کردن خودرو متوقف','parts.open':'باز کردن قطعه‌یاب','stock.open':'باز کردن انبار','reports.open':'باز کردن مرکز گزارش‌ها',
- 'booking.customerIntakeLookup':'جست‌وجوی سابقهٔ مشتری برای ثبت نوبت','booking.followUp':'ثبت نتیجهٔ پیگیری نوبت','booking.editAppointment':'ویرایش درخواست و خدمات نوبت','booking.appointmentHistory':'مشاهدهٔ سوابق نوبت‌ها','booking.receptionistSettings':'تنظیم پذیرشگران شعبه','booking.book':'ثبت نوبت مشتری','booking.operatorBook':'ثبت نوبت از نمایندگی','booking.estimate':'تعیین سهمیه و زمان مراجعه','booking.move':'جابه‌جایی نوبت','booking.status':'تغییر وضعیت نوبت','booking.transfer':'انتقال گروهی نوبت','booking.arrival':'ثبت یا اصلاح ورود واقعی','booking.capacity':'ویرایش ظرفیت پذیرش','booking.settings':'ویرایش فعالیت‌های شعبه','booking.branch':'تعریف شعبه','booking.branchSettings':'تنظیمات شعبه','booking.messageSettings':'تنظیمات پیامک','booking.remind':'ثبت پیام‌ یادآوری','booking.customMessage':'ثبت پیام دلخواه','booking.retry':'درخواست مجدد پیام','booking.vehicleCatalog':'ویرایش فهرست خودروها','booking.blocklistAdd':'افزودن به فهرست مسدودی','booking.blocklistDeactivate':'غیرفعال‌کردن مسدودی','booking.auditExport':'خروجی اکسل نوبت‌دهی',
+ 'booking.walkInArrival':'ورود بدون نوبت','booking.issueDelete':'حذف درخواست ناشناخته','booking.customerIntakeLookup':'جست‌وجوی سابقهٔ مشتری برای ثبت نوبت','booking.followUp':'ثبت نتیجهٔ پیگیری نوبت','booking.editAppointment':'ویرایش درخواست و خدمات نوبت','booking.appointmentHistory':'مشاهدهٔ سوابق نوبت‌ها','booking.receptionistSettings':'تنظیم پذیرشگران شعبه','booking.book':'ثبت نوبت مشتری','booking.operatorBook':'ثبت نوبت از نمایندگی','booking.estimate':'تعیین سهمیه و زمان مراجعه','booking.move':'جابه‌جایی نوبت','booking.status':'تغییر وضعیت نوبت','booking.transfer':'انتقال گروهی نوبت','booking.arrival':'ثبت یا اصلاح ورود واقعی','booking.capacity':'ویرایش ظرفیت پذیرش','booking.settings':'ویرایش فعالیت‌های شعبه','booking.branch':'تعریف شعبه','booking.branchSettings':'تنظیمات شعبه','booking.messageSettings':'تنظیمات پیامک','booking.remind':'ثبت پیام‌ یادآوری','booking.customMessage':'ثبت پیام دلخواه','booking.retry':'درخواست مجدد پیام','booking.vehicleCatalog':'ویرایش فهرست خودروها','booking.blocklistAdd':'افزودن به فهرست مسدودی','booking.blocklistDeactivate':'غیرفعال‌کردن مسدودی','booking.auditExport':'خروجی اکسل نوبت‌دهی',
  'session.password_changed':'تغییر گذرواژهٔ حساب','session.password_denied':'تغییر گذرواژهٔ ناموفق','session.login':'ورود','session.logout':'خروج','session.login_denied':'ورود ناموفق','system.initialized':'راه‌اندازی آسمان',
  'user.created':'ساخت کاربر','user.updated':'ویرایش کاربر','branch.created':'ساخت شعبه','branch.renamed':'تغییر نام شعبه',
  'parts.state_saved':'ذخیره تغییرات قطعه‌یاب','parts.state_cleared':'پاک کردن دادهٔ بارگذاری‌شده در قطعه‌یاب','parts.export':'خروجی قطعه‌یاب',
@@ -375,7 +375,7 @@ const events={
  'reports.import':'بارگذاری اکسل مرکز گزارش','reports.view':'مشاهدهٔ نما','reports.export':'خروجی مرکز گزارش','reports.print':'چاپ یا PDF مرکز گزارش'
 };
 const auditModules={booking:'نوبت‌دهی',vehicle:'خودرو متوقف',stock:'انبار',parts:'قطعه‌یاب',reports:'گزارش‌ها',user:'کاربران',branch:'شعب',session:'حساب کاربری',system:'سامانه'};
-const labels={role:'نقش',enabled:'فعال',count:'تعداد',kind:'گروه',from:'از',to:'تا',status:'وضعیت',oldStatus:'وضعیت پیشین',type:'نوع',number:'شماره سند',lines:'ردیف‌ها',expiryDays:'روزهای انقضا',leadDays:'روزهای تأمین',beforeExpiryDays:'انقضای قبلی',beforeLeadDays:'تأمین قبلی',source:'منبع',minimum:'حداقل',item:'کالا',code:'کد فنی',format:'قالب',rev:'نسخه',key:'نوع اطلاعات',line:'ردیف',partCode:'کد قطعه',approvalStatus:'تأیید',sheets:'برگه‌ها',records:'رکوردها',view:'نما',added:'افزوده',updated:'ویرایش',unchanged:'بدون تغییر',skipped:'ردشده',orphan:'بی‌ارتباط',appointmentCode:'کد نوبت',appointmentDate:'تاریخ مراجعه',appointmentTime:'ساعت مراجعه',receptionistId:'پذیرشگر',id:'شناسه',recordId:'شناسه رکورد',document:'شناسه سند',warehouse:'شناسه انبار',destination:'شناسه مقصد'};
+const labels={customerName:'مشتری',customerMobile:'موبایل مشتری',role:'نقش',enabled:'فعال',count:'تعداد',kind:'گروه',from:'از',to:'تا',status:'وضعیت',oldStatus:'وضعیت پیشین',type:'نوع',number:'شماره سند',lines:'ردیف‌ها',expiryDays:'روزهای انقضا',leadDays:'روزهای تأمین',beforeExpiryDays:'انقضای قبلی',beforeLeadDays:'تأمین قبلی',source:'منبع',minimum:'حداقل',item:'کالا',code:'کد فنی',format:'قالب',rev:'نسخه',key:'نوع اطلاعات',line:'ردیف',partCode:'کد قطعه',approvalStatus:'تأیید',sheets:'برگه‌ها',records:'رکوردها',view:'نما',added:'افزوده',updated:'ویرایش',unchanged:'بدون تغییر',skipped:'ردشده',orphan:'بی‌ارتباط',appointmentCode:'کد نوبت',appointmentDate:'تاریخ مراجعه',appointmentTime:'ساعت مراجعه',receptionistId:'پذیرشگر',id:'شناسه',recordId:'شناسه رکورد',document:'شناسه سند',warehouse:'شناسه انبار',destination:'شناسه مقصد'};
 const dayFa=new Intl.DateTimeFormat('fa-IR',{dateStyle:'short',timeZone:'Asia/Tehran'});
 const timeFa=new Intl.DateTimeFormat('fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',timeZone:'Asia/Tehran'});
 function renderDetails(a,users){
