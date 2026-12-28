@@ -9,7 +9,7 @@ const tree={
  reports:['asia','v4','9117','upload'],
  users:['manage'],audit:['read']
 };
-const dealer={manager:['management','appointments','gate','messageSettings','messages','settings','activities','issueReview','receptionists'],supervisor:['management','appointments','gate','messages'],reception_operator:['appointments','gate'],reception_specialist:['appointments','gate','issueReview'],customer_care:['appointments','messages'],gate:['gate']};
+const dealer={technical:['activities'],manager:['management','appointments','gate','messageSettings','messages','settings','activities','issueReview','receptionists'],supervisor:['management','appointments','gate','messages'],reception_operator:['appointments','gate'],reception_specialist:['appointments','gate','issueReview'],customer_care:['appointments','messages'],gate:['gate']};
 function eligible(role,rule){
  return Object.entries(tree).flatMap(([k,arr])=>{
   if(role!=='senior'&&!rule[k].includes(role))return [];

@@ -31,8 +31,8 @@ async function boot({dataPath=process.env.ASMAN_DATA_DIR||path.join(dir,'local-d
  const vehicle=createVehicle({dir:dataPath,originalHtml:read('modules/vehicle-original.html').toString('utf8'),listBranches,listUsers});
  const stock=createStock({dir:dataPath,readParts:()=>partsHtml,listBranches});
  const reports=createReports({dir:dataPath,listBranches});
- const booking=createBookingAccess({dir});
  const legacyHistory=createLegacyHistory(dataPath);
+ const booking=createBookingAccess({customerVisits:legacyHistory.customerVisits});
  const modulesRoot=path.join(dir,'booking/server'), first='local-entry.js',loopbackKey=randomBytes(32).toString('hex');
  const modules=[first,...fs.readdirSync(modulesRoot,{recursive:true}).map(String).filter(x=>(x.endsWith('.js')||x.endsWith('.mjs'))&&x!==first)].map(f=>({type:'ESModule',path:path.join(modulesRoot,f)}));
  const openBooking=()=>new Miniflare({host:'127.0.0.1',port:0,log:new Log(LogLevel.ERROR),rootPath:dir,modules,modulesRoot,

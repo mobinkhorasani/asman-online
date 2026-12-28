@@ -1,0 +1,3 @@
+# The embedded HTML template matchers use LF anchors on every platform.
+modules/parts-original.html text eol=lf
+modules/vehicle-original.html text eol=lf

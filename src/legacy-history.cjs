@@ -17,6 +17,7 @@ function createLegacyHistory(dir){
  CREATE TABLE IF NOT EXISTS legacy_import(digest TEXT PRIMARY KEY, branch TEXT NOT NULL);`);
  const insert=db.prepare('INSERT OR IGNORE INTO legacy_history VALUES(?,?,?,?,?,?,?,?)');
  const exists=db.prepare('SELECT 1 FROM legacy_history WHERE branch=? AND mobile=? LIMIT 1');
+ const visits=db.prepare('SELECT row_key id,date,time,car FROM legacy_history WHERE branch=? AND mobile=? ORDER BY date DESC,time DESC,row_key');
  const selectRows='SELECT row_key id,date,time,name,car,note FROM legacy_history WHERE branch=? AND mobile=?';
  const order=' ORDER BY date DESC,time DESC,row_key LIMIT ?';
  const lookup=db.prepare(selectRows+order);
@@ -81,6 +82,6 @@ function createLegacyHistory(dir){
   if(r.rows.length)audit(user,'booking.legacyHistory',{branch,count:r.rows.length});
   return json(res,r);
  }
- return {handle,close:()=>db.close()};
+ return {handle,customerVisits:(branch,mobile)=>visits.all(branch,mobile),close:()=>db.close()};
 }
 module.exports={createLegacyHistory};
