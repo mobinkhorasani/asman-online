@@ -1,6 +1,8 @@
 node_modules/
 local-data-v2/
 *.sqlite-shm
+modules/parts-original.html.part*
 .vercel
 .env
 .env.*
+logs/

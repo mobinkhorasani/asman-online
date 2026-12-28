@@ -13,7 +13,7 @@ const {createLegacyHistory}=require(path.join(src,'legacy-history.cjs'));
 const {createBookingAccess}=require(path.join(src,'booking-access.cjs'));
 const bookingPersist=require(path.join(src,'booking-persist.cjs'));
 const blobPersist=require(path.join(src,'blob-persist.cjs'));
-const read=f=>fs.readFileSync(path.join(dir,f)), ud=f=>path.join(dir,'ui',f);
+const read=f=>{const p=path.join(dir,f);if(fs.existsSync(p))return fs.readFileSync(p);const gz=p+'.gz';if(fs.existsSync(gz))return zlib.gunzipSync(fs.readFileSync(gz));const parts=[];for(let i=0;fs.existsSync(p+'.part'+i);i++)parts.push(fs.readFileSync(p+'.part'+i));if(parts.length)return Buffer.concat(parts);return fs.readFileSync(p);}, ud=f=>path.join(dir,'ui',f);
 const media=Object.freeze({'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff'});
 const csp="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';font-src 'self' data:;img-src 'self' data: blob:;connect-src 'self';object-src 'none';base-uri 'none';frame-ancestors 'self';form-action 'self'";
 function reqBody(req,limit=262144){if(req._asmanBody){const buf=req._asmanBody;return buf.length>limit?Promise.reject(fail('حجم درخواست مجاز نیست.',413)):Promise.resolve(buf);}return new Promise((resolve,reject)=>{let chunks=[],size=0;req.on('data',c=>{size+=c.length;if(size<=limit)chunks.push(c)});req.on('end',()=>size>limit?reject(fail('حجم درخواست مجاز نیست.',413)):resolve(Buffer.concat(chunks)));req.on('error',reject);});}
