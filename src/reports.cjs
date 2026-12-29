@@ -142,9 +142,9 @@ function parseWorkbook(buffer){
  return {found,records:out};
 }
 const safeJson=v=>JSON.stringify(v).replace(/[<>&\u2028\u2029]/g,x=>'\\u'+x.charCodeAt(0).toString(16).padStart(4,'0'));
-function createReports({dir}){
+function createReports({Database=DatabaseSync,dir}){
  fs.mkdirSync(dir,{recursive:true});
- const db=new DatabaseSync(path.join(dir,'reports.sqlite'));
+ const db=new Database(path.join(dir,'reports.sqlite'));
  db.exec(`
  PRAGMA journal_mode=WAL;
  CREATE TABLE IF NOT EXISTS reports_settings (key TEXT PRIMARY KEY, rev INTEGER NOT NULL);

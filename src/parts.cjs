@@ -78,9 +78,9 @@ async function rotRestore(){let obj=null;try{obj=await rotReadDB();if(obj)rotSto
  </script>`;
  return replace(s,/<\/body>/i,extra+'</body>');
 }
-function createParts({dir,originalHtml}){
+function createParts({Database=DatabaseSync,dir,originalHtml}){
  fs.mkdirSync(dir,{recursive:true});
- const db=new DatabaseSync(path.join(dir,'parts.sqlite'));
+ const db=new Database(path.join(dir,'parts.sqlite'));
  db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS state(branch TEXT,key TEXT, rev INTEGER NOT NULL,value TEXT,PRIMARY KEY(branch,key));');
  const read=db.prepare('SELECT rev,value FROM state WHERE branch=? AND key=?'),write=db.prepare('INSERT INTO state VALUES(?,?,?,?) ON CONFLICT(branch,key) DO UPDATE SET rev=excluded.rev,value=excluded.value');
  const prices=require('./parts-prices.cjs').priceStore(db);

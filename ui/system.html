@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><link rel="icon" href="/assets/logo.png"><link rel="stylesheet" href="/assets/shell.css"><link rel="stylesheet" href="/assets/system.css"><title>مدیریت سیستم | آسمان پلاس</title><script defer src="/assets/system.js"></script></head>
+<body><main class="system-page"><header><div class="brand"><img src="/assets/logo.png" alt=""><strong>مدیریت سیستم آسمان</strong></div><button id="logout" hidden>خروج</button></header>
+<p id="status" role="status" aria-live="polite"></p>
+<form id="signin" class="system-card compact" hidden><h1>ورود مدیر سیستم</h1>
+<label>نام کاربری<input name="username" autocomplete="username" dir="ltr" required></label>
+<label>گذرواژه<input name="password" type="password" autocomplete="current-password" dir="ltr" minlength="10" maxlength="120" required></label>
+<button class="primary">ورود</button></form>
+<form id="activate" class="system-card compact" hidden><h1>فعال‌سازی حساب مدیر سیستم</h1>
+<label>گذرواژهٔ جدید<input name="password" type="password" autocomplete="new-password" dir="ltr" required minlength="10" maxlength="120"></label>
+<label>تکرار گذرواژه<input name="repeat" type="password" autocomplete="new-password" dir="ltr" required></label><button class="primary">فعال‌سازی</button></form>
+<section id="console" hidden><div class="company-bar system-card"><label>شرکت<select id="companies"></select></label><details><summary>افزودن شرکت</summary><form id="company"><label>نام شرکت<input name="name" required maxlength="100"></label><button>ثبت شرکت</button></form></details></div>
+<div class="system-grid"><section class="system-card"><h2>نمایندگی‌های شرکت</h2><ul id="branches"></ul>
+<details><summary>افزودن نمایندگی</summary><form id="branch"><label>کد نمایندگی<input name="id" dir="ltr" required maxlength="48" pattern="[a-z0-9][a-z0-9_\-]*"></label><label>نام نمایندگی<input name="name" required maxlength="100"></label><button>ثبت نمایندگی</button></form></details></section>
+<section class="system-card"><h2>کاربران شرکت</h2><div id="users"></div><button type="button" id="new">افزودن کاربر</button></section>
+<form class="system-card" id="user" hidden><h2 id="editor-title">افزودن کاربر</h2><label>نام نمایشی<input name="name" required maxlength="100"></label><label>نام کاربری<input name="username" autocomplete="off" dir="ltr" required pattern="[a-zA-Z0-9._\-]{3,48}"></label>
+<label>نقش<select name="role"></select></label><fieldset id="scope"><legend>نمایندگی‌های مجاز</legend><div></div></fieldset><label>گذرواژهٔ جدید<input name="password" type="password" autocomplete="new-password" dir="ltr" minlength="10" maxlength="120"></label><label class="inline"><input name="enabled" type="checkbox" checked>حساب فعال</label><button class="primary">ذخیرهٔ دسترسی</button></form></div>
+<details class="system-card"><summary>تغییر گذرواژهٔ مدیر سیستم</summary><form id="password"><label>گذرواژهٔ فعلی<input type="password" name="current" autocomplete="current-password" required></label><label>گذرواژهٔ جدید<input type="password" name="password" autocomplete="new-password" minlength="10" maxlength="120" required></label><button>ذخیرهٔ گذرواژه</button></form></details></section></main></body></html>

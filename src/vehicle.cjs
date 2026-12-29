@@ -335,10 +335,10 @@ function cleanSource(s){
   })};
  })};
 }
-function createVehicle({dir,originalHtml,listBranches=u=>(u?.branches||[]).map(id=>({id,name:id})),listUsers=()=>[]}){
+function createVehicle({Database=DatabaseSync,dir,originalHtml,listBranches=u=>(u?.branches||[]).map(id=>({id,name:id})),listUsers=()=>[]}){
  const html=adapt(originalHtml);
  fs.mkdirSync(dir,{recursive:true});
- const db=new DatabaseSync(path.join(dir,'stopped-vehicles.sqlite'));
+ const db=new Database(path.join(dir,'stopped-vehicles.sqlite'));
  db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA busy_timeout=3000; CREATE TABLE IF NOT EXISTS stopped_state (branch TEXT PRIMARY KEY, rev INTEGER NOT NULL, payload TEXT NOT NULL); CREATE TABLE IF NOT EXISTS stopped_receptions (branch TEXT PRIMARY KEY, payload TEXT NOT NULL);');
  const stateQuery=db.prepare('SELECT rev,payload FROM stopped_state WHERE branch=?');
  const putState=db.prepare('INSERT INTO stopped_state(branch,rev,payload) VALUES(?,?,?) ON CONFLICT(branch) DO UPDATE SET rev=excluded.rev,payload=excluded.payload');

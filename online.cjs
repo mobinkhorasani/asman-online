@@ -16,7 +16,7 @@ const seedDir = process.env.ASMAN_SEED_DIR || path.join(__dirname, 'seed');
   const app = await boot({dataPath});
   if (!process.env.DATABASE_URL) await blobPersist.save(dataPath);
   console.log('Asman Online | ' + app.url);
-  const stop = () => app.close().then(() => blobPersist.save(dataPath)).then(() => process.exit(0)).catch(() => process.exit(0));
+  const stop = () => app.close().then(() => process.env.DATABASE_URL ? undefined : blobPersist.save(dataPath)).then(() => process.exit(0)).catch(() => process.exit(0));
   process.once('SIGINT', stop);
   process.once('SIGTERM', stop);
 })().catch(e => { console.error(e); process.exitCode = 1; });
