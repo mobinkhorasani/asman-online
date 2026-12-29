@@ -61,3 +61,12 @@ h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,34px);line-height:1.4}h2{font-size:
 #menu-options input[type=checkbox]{accent-color:#195dcc;width:17px;height:17px;min-height:17px;flex-shrink:0;margin:0;cursor:pointer}
 @media(max-width:850px){#menu-options{grid-template-columns:1fr}}
 #central-password{width:min(360px,calc(100vw - 32px));border:1px solid var(--line);border-radius:12px;padding:20px;color:inherit}#central-password::backdrop{background:#15233988}#central-password-form{display:grid;gap:10px}#password-status{color:#9c2323;margin:0}#shell-account-status:empty{display:none}
+
+.top #signed-name{display:inline-block;min-width:0}
+@media(max-width:640px){
+ .top{display:flex;flex-wrap:wrap;height:auto;gap:4px 8px}
+ .top-start{flex:1 1 150px}
+ .top #signed-name{max-width:9em}
+ .top .end{margin-inline-start:auto}
+ .top .global-branch select{max-width:32vw}
+}

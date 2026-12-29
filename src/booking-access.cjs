@@ -28,7 +28,7 @@ function createBookingAccess({customerVisits}={}){
   const roster=view==='dealer'&&receptionistRoster?receptionistRoster(user,known):[];
   const staffIntake=view==='customer'&&can(user,'booking-dealer')&&permit(user,'booking-dealer','appointments')
     &&['senior','manager','supervisor','reception_operator','reception_specialist'].includes(user.role);
-  headers.set('x-asman-booking-context',Buffer.from(JSON.stringify({id:user.id,name:user.name,role:user.role,view,editCapacity:user.editCapacity===true,staffIntake,tabs:user.menus?.filter(m=>m.startsWith("booking-dealer:")).map(m=>m.split(":")[1]),roster,branches:known.map(b=>({id:b.id,name:b.name})),scope}),'utf8').toString('base64'));
+  headers.set('x-asman-booking-context',Buffer.from(JSON.stringify({id:user.id,name:user.name,role:user.role,view,editCapacity:user.editCapacity===true,grantVip:user.grantVip===true,staffIntake,tabs:user.menus?.filter(m=>m.startsWith("booking-dealer:")).map(m=>m.split(":")[1]),roster,branches:known.map(b=>({id:b.id,name:b.name})),scope}),'utf8').toString('base64'));
   headers.set('oai-authenticated-user-id',String(user.id));
   headers.set('oai-authenticated-user-email','mrbgroup.co@gmail.com'); // compatibility with original owner-gated Vinext site shell; application access is enforced by signed loopback
   const workerUrl=new URL(url.pathname==='/modules/booking'?'/'+url.search:url.toString(),url.origin);
