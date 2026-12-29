@@ -40,6 +40,12 @@ function createAccess(dir){
  INSERT OR IGNORE INTO branches VALUES('main','VIP فونیکس ۹۱۱۷'),('example-366','مدیران خودرو ۳۶۶');`);
  if(!db.prepare('PRAGMA table_info(audit)').all().some(x=>x.name==='customer_search'))db.exec("ALTER TABLE audit ADD COLUMN customer_search TEXT NOT NULL DEFAULT ''");
  if(!db.prepare('PRAGMA table_info(people)').all().some(x=>x.name==='edit_capacity'))db.exec('ALTER TABLE people ADD COLUMN edit_capacity INTEGER NOT NULL DEFAULT 0');
+ if(!db.prepare('PRAGMA table_info(people)').all().some(x=>x.name==='grant_vip')){
+  db.exec(`BEGIN IMMEDIATE;
+   ALTER TABLE people ADD COLUMN grant_vip INTEGER NOT NULL DEFAULT 0;
+   UPDATE people SET grant_vip=1 WHERE edit_capacity=1 AND role IN ('senior','manager','supervisor');
+   COMMIT;`);
+ }
  if(!db.prepare('PRAGMA table_info(people)').all().some(x=>x.name==='menus'))db.exec('ALTER TABLE people ADD COLUMN menus TEXT');
  db.exec(`BEGIN IMMEDIATE;
   CREATE TABLE IF NOT EXISTS access_migrations(name TEXT PRIMARY KEY);
@@ -82,7 +88,7 @@ function createAccess(dir){
    const slim=safeDetails(details);
    db.prepare('INSERT INTO audit(ts,uid,name,role,event,branch,details,customer_search) VALUES(?,?,?,?,?,?,?,?)').run(new Date().toISOString(),u?.id??null,u?.name??null,u?.role??null,clean(event,90)||'operation',typeof (slim.branchId??slim.branch)==='string'?(slim.branchId??slim.branch):null,JSON.stringify(slim),customerKey(slim.customerName)+" "+customerKey(slim.customerMobile));
  };
- const them=row=>row?{id:row.id,username:row.username,menus:row.menus==null?defaults[row.role]:defaults[row.role].filter(k=>JSON.parse(row.menus).includes(k)),editCapacity:!!row.edit_capacity,name:row.name,role:row.role,branches:JSON.parse(row.branches),enabled:!!row.enabled}:null;
+ const them=row=>row?{id:row.id,username:row.username,menus:row.menus==null?defaults[row.role]:defaults[row.role].filter(k=>JSON.parse(row.menus).includes(k)),editCapacity:!!row.edit_capacity,grantVip:!!row.grant_vip,name:row.name,role:row.role,branches:JSON.parse(row.branches),enabled:!!row.enabled}:null;
  const configured=()=>!!db.prepare('SELECT 1 FROM people LIMIT 1').get();
  const allBranches=()=>db.prepare('SELECT id,name FROM branches ORDER BY CASE id WHEN ? THEN 0 ELSE 1 END,name').all('main');
  const listBranches=u=>allBranches().filter(b=>allow(u,b.id));
@@ -140,8 +146,9 @@ function createAccess(dir){
    const salt=x.password?randomBytes(24).toString('hex'):prev.salt,hash=x.password?digest(x.password,salt).toString('hex'):prev.hash;
    const id=prev?.id??randomUUID();
    const editCapacity=x.editCapacity===undefined?!!prev?.edit_capacity:x.editCapacity===true;
-   const rev=prev?prev.rev+Number(!!prev.edit_capacity!==editCapacity||prev.menus!==encoded||x.password||[usr,name,x.role,JSON.stringify(branches),+enabled].some((v,i)=>v!==[prev.username,prev.name,prev.role,prev.branches,prev.enabled][i])?1:0):1;
-   db.prepare('INSERT INTO people(id,username,name,role,branches,enabled,salt,hash,rev,menus,edit_capacity) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET username=excluded.username,name=excluded.name,role=excluded.role,branches=excluded.branches,enabled=excluded.enabled,salt=excluded.salt,hash=excluded.hash,rev=excluded.rev,menus=excluded.menus,edit_capacity=excluded.edit_capacity').run(id,usr,name,x.role,JSON.stringify(branches),+enabled,salt,hash,rev,encoded,+editCapacity);
+   const grantVip=x.grantVip===undefined?!!prev?.grant_vip:x.grantVip===true;
+   const rev=prev?prev.rev+Number(!!prev.edit_capacity!==editCapacity||!!prev.grant_vip!==grantVip||prev.menus!==encoded||x.password||[usr,name,x.role,JSON.stringify(branches),+enabled].some((v,i)=>v!==[prev.username,prev.name,prev.role,prev.branches,prev.enabled][i])?1:0):1;
+   db.prepare('INSERT INTO people(id,username,name,role,branches,enabled,salt,hash,rev,menus,edit_capacity,grant_vip) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET username=excluded.username,name=excluded.name,role=excluded.role,branches=excluded.branches,enabled=excluded.enabled,salt=excluded.salt,hash=excluded.hash,rev=excluded.rev,menus=excluded.menus,edit_capacity=excluded.edit_capacity,grant_vip=excluded.grant_vip').run(id,usr,name,x.role,JSON.stringify(branches),+enabled,salt,hash,rev,encoded,+editCapacity,+grantVip);
    const row=db.prepare('SELECT * FROM people WHERE id=?').get(id);
    audit(actor||them(row),first?'system.initialized':prev?'user.updated':'user.created',{id,role:x.role,enabled,count:(menus||ceiling).length});
    return row;

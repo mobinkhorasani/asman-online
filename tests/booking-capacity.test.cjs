@@ -31,9 +31,9 @@ test('booking capacity and dealership workflows on the packaged application',asy
   const identity={mobile:profile.mobile,plate:profile.plate};
   const day={start:8,end:16,interval:15,capacity:2,daily:0,budgets:{},quotas:[{group:'Service',start:8,end:9,quota:40},{group:'Service',start:9,end:10,quota:0},{group:'Service',start:14,end:16,quota:11}]};
   const saveCapacity=(dates,program)=>({action:'capacity',branchId,dates,day:program,manual:true});
-  async function staff(role,editCapacity=false){
+  async function staff(role,editCapacity=false,grantVip=false){
     const username='user.'+role,password=randomUUID();
-    await call('/shell/users',{username,name:'آزمون '+role,role,password,enabled:true,branches:[branchId],editCapacity});
+    await call('/shell/users',{username,name:'آزمون '+role,role,password,enabled:true,branches:[branchId],editCapacity,grantVip});
     return (await call('/shell/login',{username,password})).cookie;
   }
   const manager=await staff('manager',true),tech=await staff('technical'),gate=await staff('gate');
@@ -120,5 +120,54 @@ test('booking capacity and dealership workflows on the packaged application',asy
     const others=await db.prepare('SELECT branch FROM issue_activity_review WHERE term=?').bind('عبارت آزمایشی').all();
     assert.deepEqual(others.results.map(x=>x.branch),['example-366']);
   });
-  if(process.env.ASMAN_BROWSER_TESTS==='1')await require('./booking-browser.cjs')(app,admin);
+  await t.test('independent normal and VIP grants apply to both API and view',async()=>{
+    const vip=await staff('reception_operator',false,true);
+    const rights=(await call(dealer,null,vip)).result.localAccess;
+    assert.equal(rights.capacityEdit,false);
+    assert.equal(rights.grantVip,true);
+    assert.equal((await call(dealer,null,manager)).result.localAccess.grantVip,false);
+    await call(dealer,saveCapacity([date],day),vip,403);
+    const payload={action:'operatorBook',special:true,reason:'آزمون مجوز مستقل',demands:{Service:1},appointment:{...profile,date,time:'13:00',plate:'12ب927-67'}};
+    await call(dealer,payload,manager,403);
+    const {appointment}= (await call(dealer,payload,vip)).result;
+    assert.equal(appointment.special.capacity.Service,1);
+  });
+  await t.test('outside-catalog request requires its own quota and survives booking',async()=>{
+    const description='بازدید مورد درخواستی خارج از فهرست';
+    const quota={Service:2};
+    const query={action:'operatorSuggest',branchId,identity,serviceIds:[],note:description,demands:quota};
+    await call(dealer,query,manager,400);
+    const options=(await call(dealer,{...query,outsideQuota:quota},manager)).result.suggestions;
+    assert.ok(options.some(d=>d.date===next&&d.times.length));
+    const payload={action:'operatorBook',demands:quota,appointment:{...profile,serviceIds:[],customerDescription:description,plate:'12ب926-67',date:next,time:'08:10'}};
+    await call(dealer,payload,manager,400);
+    const booked=(await call(dealer,{...payload,outsideQuota:quota},manager)).result.appointment;
+    assert.equal(booked.customerDescription,description);
+    assert.deepEqual(booked.demands,quota);
+  });
+  await t.test('branch activity category persists, can be disabled and re-enabled',async()=>{
+    const name='تهویه و تبرید',service={id:'fixture-cooling',name:'تست مدار تهویه',group:name,admissionGroup:'Service',minutes:0};
+    const settings={...config,customCategories:[name],services:[...config.services,service]};
+    await call(dealer,settings,tech);
+    const visible=async()=> (await call(customer)).result.branches.find(b=>b.id===branchId).services.some(s=>s.id===service.id);
+    assert.equal(await visible(),true);
+    await call(dealer,{...settings,disabledCategories:[name]},tech);
+    assert.equal(await visible(),false);
+    await call(dealer,settings,tech);
+    assert.equal(await visible(),true);
+    await call(dealer,{...settings,customCategories:['سرویس و نگهداری']},tech,400);
+  });
+  await t.test('blocked phone stops lookup before customer and vehicle records',async()=>{
+    await call(dealer,{action:'blocklistAdd',identity:{mobile:'09000000066'},reason:'آزمون مسدودی'});
+    const lookup=mobile=>call(dealer,{action:'customerIntakeLookup',branchId,mobile},manager);
+    assert.deepEqual((await lookup('۰۹۰۰۰۰۰۰۰۶۶')).result,{blocked:true});
+    assert.ok((await lookup('09000000000')).result.customer.vehicles.length);
+  });
+  if(process.env.ASMAN_BROWSER_TESTS==='1')await require('./booking-browser.cjs')(app,admin,async()=>{
+    const tehran=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'});
+    const today=tehran.format(new Date()),tomorrow=tehran.format(new Date(Date.now()+86400000));
+    await call(dealer,saveCapacity([today],day),manager);
+    await call(dealer,saveCapacity([tomorrow],{...day,closed:true}),manager);
+    return {today,tomorrow};
+  });
 });

@@ -8,3 +8,31 @@
     flex-wrap: nowrap;
   }
 }
+
+/* Booking intake, activity settings and receipt details */
+.activity-editor,.category-editor{min-width:0}
+.activity-editor .category-editor{border:1px solid #d5e2f1;border-radius:12px;padding:12px;margin:12px 0}
+.category-strip{display:flex;flex-flow:row nowrap;overflow-x:auto;gap:8px;max-width:100%;padding:4px 2px 9px}
+.category-strip .category-card{flex:0 0 auto;min-width:128px;padding:10px 12px;border:1px solid #c9d9ed;border-radius:11px;color:#29486e;background:#f8fbff;text-align:start}
+.category-card>strong,.category-card>span{display:flex;align-items:center;gap:7px}
+.category-card>span{font-size:12px;margin-top:8px}
+.category-card i{display:inline-flex;align-items:center;width:30px;height:17px;padding:2px;background:#64748b;border-radius:20px;box-sizing:border-box}
+.category-card i:before{content:"";width:13px;height:13px;background:#fff;border-radius:50%}
+.category-card[aria-checked=true] i{justify-content:flex-end;background:#2360b4}
+.category-add{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.category-add label{max-width:240px}
+.capacity-guide{margin:12px 0;border:1px solid #ceddf0;border-radius:10px;padding:10px 14px}
+.capacity-guide summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;min-height:32px}
+.capacity-guide ol{padding-inline-start:22px;line-height:1.9}
+.outside-request{display:block;margin:12px 0}
+.booking-receipt .receipt-tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.receipt-tables>section{min-width:0;border:1px solid #cfdded;border-radius:12px;overflow:hidden}
+.receipt-tables h3{margin:0;padding:10px 12px;background:#eff5fc;color:#23486c}
+.receipt-tables table{width:100%;white-space:normal;border-collapse:collapse}
+.receipt-tables :is(th,td){text-align:start;font-size:13px;line-height:1.65;padding:8px 10px;border:0;border-top:1px solid #d7e3ef;background:transparent}
+.receipt-tables th{width:35%;font-weight:600;color:#466383}
+.receipt-tables td{overflow-wrap:anywhere}
+.staff-creator[role=img]{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;padding:3px}
+.asman-dark .receipt-tables h3,.asman-dark .category-card{background:#21344d;color:#e2edfa}
+.asman-dark .receipt-tables th{color:#c3d6ec}
+@media(max-width:680px){.booking-receipt .receipt-tables{grid-template-columns:minmax(0,1fr)}}

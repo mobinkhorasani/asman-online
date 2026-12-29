@@ -337,7 +337,7 @@ function editMenus(a={}){
 function editUser(obj){
  uf.reset();const a=obj||{};
  for(const k of ['id','name','username'])uField(k).value=a[k]||'';
- uField('role').value=a.role||'warehouse';uField('enabled').checked=a.enabled!==false;uField('editCapacity').checked=a.editCapacity===true;
+ uField('role').value=a.role||'warehouse';uField('enabled').checked=a.enabled!==false;uField('editCapacity').checked=a.editCapacity===true;uField('grantVip').checked=a.grantVip===true;
  uField('password').required=!a.id;id('editor-title').textContent=a.id?'ویرایش حساب':'تعریف کاربر';
  const fs=id('branch-options');fs.replaceChildren(create('legend','شعبه‌های مجاز'));
  for(const b of staff.branches){const lab=create('label',undefined,'branch-check'), ck=create('input');ck.type='checkbox';ck.name='branch';ck.value=b.id;ck.checked=a.branches?.includes(b.id)||false;lab.append(ck,document.createTextNode(b.name));fs.append(lab)}
@@ -353,7 +353,7 @@ uField('role').onchange=()=>{id('branch-options').hidden=uField('role').value===
 id('new-user').onclick=()=>editUser();
 uf.onsubmit=async e=>{e.preventDefault();clearError();try{
  const a={};for(const k of ['id','name','username','role','password'])a[k]=uField(k).value;
- a.menus=[...uf.querySelectorAll('[name=menu]:checked')].map(e=>e.value);a.enabled=uField('enabled').checked;a.editCapacity=uField('editCapacity').checked;a.branches=[...uf.querySelectorAll('[name=branch]:checked')].map(x=>x.value);
+ a.menus=[...uf.querySelectorAll('[name=menu]:checked')].map(e=>e.value);a.enabled=uField('enabled').checked;a.editCapacity=uField('editCapacity').checked;a.grantVip=uField('grantVip').checked;a.branches=[...uf.querySelectorAll('[name=branch]:checked')].map(x=>x.value);
  const r=await req('/shell/users',a);if(r.user.id===session.user.id){session=await req('/shell/session');id('frames').replaceChildren();bookingTabs=null;customerEligible=null;branchOptions();updateNav()}await openUsers(r.user.id);id('users-status').textContent='حساب ذخیره شد.';
  }catch(e){error(e)}};
 id('clear-branch').onclick=()=>{id('branch-form').elements.namedItem('id').readOnly=false};
