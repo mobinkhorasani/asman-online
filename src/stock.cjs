@@ -71,9 +71,9 @@ const catalogueCache = new WeakMap();
 const STATIC = new Map([
  ['','index.html'],['/','index.html'],['/style.css','style.css'],['/app.js','app.js'],['/xlsx.full.min.js','xlsx.full.min.js'],['/barcode.min.js','barcode.min.js'],
 ]);
-function createStock({dir,readParts=()=>''}){
+function createStock({Database=DatabaseSync,dir,readParts=()=>''}){
   fs.mkdirSync(dir,{recursive:true});
-  const db=new DatabaseSync(path.join(dir,'stock.sqlite'));
+  const db=new Database(path.join(dir,'stock.sqlite'));
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=2500;
   CREATE TABLE IF NOT EXISTS stock_items(code TEXT PRIMARY KEY,name TEXT NOT NULL,unit TEXT NOT NULL,minimum INTEGER NOT NULL,category TEXT NOT NULL,models TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS stock_warehouses(id TEXT PRIMARY KEY,branch TEXT NOT NULL,name TEXT NOT NULL,UNIQUE(branch,name));

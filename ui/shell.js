@@ -258,7 +258,7 @@ function changeBranch(next){
 }
 id('global-branch').addEventListener('change',e=>changeBranch(e.target.value));
 async function refresh(){
- session=await req('/shell/session');id('desktop').hidden=!session.logged;id('account').hidden=session.logged;clearError();
+ session=await req('/shell/session');if(session.user?.role==='system'){location.replace('/system');return}id('desktop').hidden=!session.logged;id('account').hidden=session.logged;clearError();
  if(session.logged){id('signed-name').textContent=session.user.name;id('signed-name').title=session.roles[session.user.role]||'';branchOptions();measure();restoreRoute();return;}
  id('login-title').textContent=session.setup?'راه‌اندازی آسمان':'ورود به آسمان';id('login-help').textContent=session.setup?'حساب مدیر ارشد را بسازید. این حساب می‌تواند کاربران و شعبه‌ها را تعریف کند.':'با حساب کاری خود وارد شوید.';
  id('first-name').hidden=!session.setup;id('first-display').required=session.setup;
@@ -356,8 +356,8 @@ uf.onsubmit=async e=>{e.preventDefault();clearError();try{
  a.menus=[...uf.querySelectorAll('[name=menu]:checked')].map(e=>e.value);a.enabled=uField('enabled').checked;a.editCapacity=uField('editCapacity').checked;a.grantVip=uField('grantVip').checked;a.branches=[...uf.querySelectorAll('[name=branch]:checked')].map(x=>x.value);
  const r=await req('/shell/users',a);if(r.user.id===session.user.id){session=await req('/shell/session');id('frames').replaceChildren();bookingTabs=null;customerEligible=null;branchOptions();updateNav()}await openUsers(r.user.id);id('users-status').textContent='حساب ذخیره شد.';
  }catch(e){error(e)}};
-id('clear-branch').onclick=()=>{id('branch-form').elements.namedItem('id').readOnly=false};
-id('branch-form').onsubmit=async e=>{e.preventDefault();clearError();try{await req('/shell/branches',Object.fromEntries(new FormData(e.target)));e.target.reset();e.target.elements.namedItem('id').readOnly=false;session=await req('/shell/session');branchOptions();await openUsers();id('users-status').textContent='شعبه ذخیره شد.';}catch(e){error(e)}};
+id('clear-branch').onclick=()=>{id('branch-form').elements.namedItem('id').readOnly=true};
+id('branch-form').onsubmit=async e=>{e.preventDefault();clearError();try{await req('/shell/branches',Object.fromEntries(new FormData(e.target)));e.target.reset();e.target.elements.namedItem('id').readOnly=true;session=await req('/shell/session');branchOptions();await openUsers();id('users-status').textContent='شعبه ذخیره شد.';}catch(e){error(e)}};
 const af=id('audit-form');
 const events={
  'booking.customer.open':'باز کردن پنل مشتری','booking.dealer.open':'باز کردن نوبت‌دهی نمایندگی','vehicle.open':'باز کردن خودرو متوقف','parts.open':'باز کردن قطعه‌یاب','stock.open':'باز کردن انبار','reports.open':'باز کردن مرکز گزارش‌ها',

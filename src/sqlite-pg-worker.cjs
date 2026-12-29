@@ -35,7 +35,7 @@ function placeholders(sql) {
 }
 
 function translate(sql) {
-  let s = sql.trim();
+  let s = sql.trim().replace(/^CREATE VIEW IF NOT EXISTS /i,'CREATE OR REPLACE VIEW ');
   if (/^PRAGMA\s+table_info\s*\(/i.test(s)) {
     const table = s.match(/\(\s*([A-Za-z_][\w]*)\s*\)/)[1];
     return {
@@ -72,7 +72,10 @@ async function runOne(sql, params) {
   const t = translate(sql);
   if (t.skip) return {rows: [], rowCount: 0, lastInsertRowid: 0};
   const args = t.params || (params || []).map(v => v === undefined ? null : v);
-  const result = await client.query(t.sql, args);
+  const protectedTable = t.sql.match(/^CREATE (?:TABLE IF NOT EXISTS|OR REPLACE VIEW) (companies|system_identity|company_(?:audit|people|branches)|directory_(?:audit|people|branches))\b/i);
+  const result = protectedTable
+    ? await require('./private-pg-relation.cjs').privateRelation(client,protectedTable[1],t.sql)
+    : await client.query(t.sql, args);
   let lastInsertRowid = 0;
   if (/^\s*INSERT\b/i.test(sql) && result.rowCount) {
     try { await client.query('SAVEPOINT asman_lastval'); } catch {}

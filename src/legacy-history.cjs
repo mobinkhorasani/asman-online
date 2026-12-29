@@ -7,8 +7,8 @@ const {permit,legacyHistoryAllowed}=require('./menu-rights.cjs');
 const format='asman-legacy-history-v1', maxBytes=16*1024*1024;
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const mobileOK=s=>typeof s==='string'&&/^09[0-9]{9}$/.test(s);
-function createLegacyHistory(dir){
- const db=new DatabaseSync(join(dir,'asman-legacy-history.sqlite'));
+function createLegacyHistory(dir,Database=DatabaseSync){
+ const db=new Database(join(dir,'asman-legacy-history.sqlite'));
  db.exec(`PRAGMA journal_mode=WAL;
  CREATE TABLE IF NOT EXISTS legacy_history(branch TEXT NOT NULL, row_key TEXT NOT NULL, mobile TEXT NOT NULL,
  date TEXT NOT NULL, time TEXT NOT NULL, name TEXT NOT NULL, car TEXT NOT NULL, note TEXT NOT NULL,

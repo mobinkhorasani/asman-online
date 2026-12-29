@@ -19,6 +19,7 @@ function createBookingAccess({customerVisits}={}){
   const xBody=isRead(req.method)?undefined:await body(req,250000);
   let input;
   if(xBody){try{input=JSON.parse(xBody.toString('utf8'));if(!input||typeof input!=='object'||Array.isArray(input))throw Error();}catch{return json(res,{error:'درخواست نوبت‌دهی معتبر نیست.'},400)}}
+  if(input?.action==='branch')return json(res,{error:'تعریف نمایندگی در پنل مدیر سیستم انجام می‌شود.'},403);
   const headers=new Headers();
   for(const [k,v] of Object.entries(req.headers)){if(!v||sensitive.test(k))continue;headers.set(k,Array.isArray(v)?v.join(', '):v)}
   if(xBody)headers.set('content-type','application/json; charset=utf-8');
