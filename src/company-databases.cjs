@@ -71,10 +71,10 @@ function createCompanyDatabases(root, open) {
       finally {db.release()}
     }
     if (blobStore.enabled()) {
-      const {get,head,put} = await import('@vercel/blob');
+      const {get,head,put,BlobNotFoundError} = await import('@vercel/blob');
       const name='asman/companies/'+id+'/database.gz';
       let meta;
-      try {meta=await head(name)} catch(err) {if(err.name!=='BlobNotFoundError')throw err}
+      try {meta=await head(name)} catch(err) {if(!(err instanceof BlobNotFoundError))throw err}
       return fn(meta?.etag||0, async ()=>{
         if(!meta)return null;
         const result=await get(name,{access:'private',useCache:false});

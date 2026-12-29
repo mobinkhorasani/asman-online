@@ -21,8 +21,9 @@ function reveal(r,f,mime){if(!f||!fs.statSync(f,{throwIfNoEntry:false})?.isFile(
 function json(res,x,status=200){res.statusCode=status;res.setHeader('content-type','application/json; charset=utf-8');res.end(JSON.stringify(x));}
 function shell(res){return reveal(res,ud('shell.html'))}
 const assets=new Set(['list-pages.js','persian-date.js','parts-ledger.js','parts-prices.js','global-theme.css','shell.js','shell.css','modules.css','Vazir.woff2','Vazir-Bold.woff2','logo.png','online-upload.js','system.js','system.css']);
-async function boot({dataPath=process.env.ASMAN_DATA_DIR||path.join(dir,'local-data-v2'),port=Number(process.env.PORT||process.env.ASMAN_PORT||(process.env.ASMAN_ONLINE==='1'?80:47844))}={}){
+async function boot({onStage=()=>{},dataPath=process.env.ASMAN_DATA_DIR||path.join(dir,'local-data-v2'),port=Number(process.env.PORT||process.env.ASMAN_PORT||(process.env.ASMAN_ONLINE==='1'?80:47844))}={}){
  fs.mkdirSync(dataPath,{recursive:true});
+ onStage('directory');
  const access=createAccess(dataPath);
  const {listBranches,listUsers,allow,can,audit,allBranches,onBranch}=access;
  const {ASIA}=require(path.join(src,'access.cjs'));
@@ -66,8 +67,10 @@ async function boot({dataPath=process.env.ASMAN_DATA_DIR||path.join(dir,'local-d
   return {dataPath,parts,vehicle,stock,reports,legacyHistory,booking,get mf(){return mf},loopbackKey,refreshBooking,persistBooking,
    close:async()=>{await mf.dispose();for(const service of [parts,vehicle,stock,reports,legacyHistory])await service.close?.()}};
  }
+ onStage('primary');
  const primary=await openRuntime(dataPath,ASIA);
  const databases=require(path.join(src,'company-databases.cjs')).createCompanyDatabases(dataPath+'-companies',openRuntime);
+ onStage('company-database');
  if(process.env.ASMAN_ONLINE==='1')await databases.provision('tejarat-khosrovani');
  const server=http.createServer(async(req,res)=>{
   const end=res.end.bind(res);

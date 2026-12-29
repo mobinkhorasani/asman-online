@@ -59,8 +59,9 @@ async function restore(dir, seedDir) {
     if (seedDir && fs.existsSync(seedDir) && !fs.existsSync(path.join(dir, 'asman-control.sqlite'))) unpack(dir, packDir(seedDir));
     return false;
   }
+  const {BlobNotFoundError}=await blobApi();
   const raw=await readBlob(pathname).catch(err=>{
-    if(err.name==='BlobNotFoundError')return null;
+    if(err instanceof BlobNotFoundError)return null;
     throw err;
   });
   if(raw){unpack(dir,JSON.parse(raw.toString('utf8')));return true;}
