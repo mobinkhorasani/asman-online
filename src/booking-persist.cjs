@@ -74,4 +74,18 @@ async function save(mf, dir, current) {
   });
 }
 
-module.exports = {restore, save, generation};
+// Serialize restore/mutate/persist with the inbox consumer across active hosts.
+async function withBookingLock(work) {
+  if (!process.env.DATABASE_URL) return work();
+  const db = client();
+  await db.connect();
+  try {
+    await db.query('BEGIN');
+    await db.query('SELECT pg_advisory_xact_lock(9117, 90008743)');
+    const result = await work();
+    await db.query('COMMIT');
+    return result;
+  } finally { await db.end(); }
+}
+
+module.exports = {restore, save, generation, withBookingLock};

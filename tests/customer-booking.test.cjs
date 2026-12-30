@@ -10,7 +10,7 @@ const {boot}=require('../launcher.cjs');
 for(const sms of [false,true]){
  test(sms?'verified mobile can read its dealership and archive history':'booking history respects branch, phone and staff permissions',async t=>{
   // Never run the integration fixture against configured external storage or delivery.
-  for(const key of ['DATABASE_URL','BLOB_READ_WRITE_TOKEN','BLOB_STORE_ID','VERCEL_OIDC_TOKEN','SMS_WEBHOOK_TOKEN','ASMAN_SRC','ASMAN_COOKIE_SECURE','ASMAN_ONLINE','SMS_WEBHOOK_URL']){
+  for(const key of ['IPPANEL_9117_API_KEY','DATABASE_URL','BLOB_READ_WRITE_TOKEN','BLOB_STORE_ID','VERCEL_OIDC_TOKEN','SMS_WEBHOOK_TOKEN','ASMAN_SRC','ASMAN_COOKIE_SECURE','ASMAN_ONLINE','SMS_WEBHOOK_URL']){
    const original=process.env[key];
    delete process.env[key];
    t.after(()=>{if(original===undefined)delete process.env[key];else process.env[key]=original});
