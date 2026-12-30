@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fa" dir="rtl"><head><script src="/assets/list-pages.js"></script><meta charset="utf-8"><script src="/assets/online-upload.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f3f7ff"><link rel="icon" href="/assets/logo.png"><link rel="stylesheet" href="/assets/shell.css"><script defer src="/assets/shell.js"></script><title>آسمان پلاس</title><link rel="stylesheet" href="/assets/global-theme.css"></head>
+<html lang="fa" dir="rtl"><head><script src="/assets/list-pages.js"></script><meta charset="utf-8"><script src="/assets/online-upload.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f3f7ff"><link rel="icon" href="/assets/logo.png"><link rel="stylesheet" href="/assets/shell.css"><script defer src="/assets/theme.js"></script><script defer src="/assets/shell.js"></script><title>آسمان پلاس</title><link rel="stylesheet" href="/assets/global-theme.css"></head>
 <body><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden" focusable="false">
 <symbol id="nav-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></symbol>
 <symbol id="nav-archive" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /><path d="M10 12h4" /></symbol>
@@ -49,20 +49,31 @@
 <label>نام کاربری<input type="text" id="username" autocomplete="username" maxlength="48" dir="ltr" spellcheck="false" required></label>
 <label>گذرواژه<input type="password" id="password" autocomplete="current-password" maxlength="120" minlength="10" dir="ltr" required></label><label id="retype" hidden>تکرار گذرواژه<input type="password" id="password2" autocomplete="new-password" maxlength="120" dir="ltr"></label><button type="submit" class="primary" id="login-btn">ورود</button></form></main>
 <div class="shell" id="desktop" hidden>
+<button type="button" class="skip-work" id="skip-work">رفتن به محتوای اصلی</button>
 <header class="top">
 <div class="top-start"><button type="button" class="quiet menu-toggle" id="menu-toggle" aria-label="باز کردن منوی اصلی" aria-expanded="false" aria-controls="side"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="#nav-menu"></use></svg></button><div class="brand"><img src="/assets/logo.png" alt=""><span><strong>آسمان</strong></span></div><span id="signed-name"></span></div>
 <div class="end"><label class="global-branch"><span>شعبه</span><select id="global-branch" aria-label="شعبهٔ فعال آسمان"></select></label><button id="theme-toggle" class="quiet" type="button" aria-label="فعال کردن نمای تیره" title="فعال کردن نمای تیره"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="21" height="21" aria-hidden="true"><path class="moon" d="M20 15.1A8.7 8.7 0 0 1 8.9 4a8.8 8.8 0 1 0 11.1 11.1Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg></button><button type="button" class="quiet" id="logout">خروج</button></div></header>
 <button type="button" id="shade" hidden tabindex="-1" aria-label="بستن منوی اصلی"></button>
-<aside id="side" hidden><div class="side-head"><h2>منوی اصلی</h2></div><nav id="side-nav" aria-label="منوی اصلی"></nav><p id="shell-account-status" role="status"></p></aside>
+<aside id="side" aria-labelledby="side-title" hidden>
+  <div class="side-head"><h2 id="side-title">منوی اصلی</h2></div>
+  <nav id="side-nav" aria-label="منوی اصلی"></nav>
+  <footer class="sidebar-footer">
+    <svg class="nav-icon" aria-hidden="true"><use href="#nav-store"></use></svg>
+    <div><strong id="company-name"></strong><small id="account-role"></small></div>
+    <p id="shell-account-status" role="status"></p>
+  </footer>
+</aside>
 <dialog id="central-password" aria-labelledby="central-password-title"><form id="central-password-form"><h2 id="central-password-title">تغییر گذرواژهٔ آسمان</h2>
 <label>گذرواژهٔ فعلی<input type="password" name="current" dir="ltr" autocomplete="current-password" maxlength="120" required></label>
 <label>گذرواژهٔ جدید<input type="password" name="next" dir="ltr" autocomplete="new-password" minlength="10" maxlength="120" required></label>
 <label>تکرار گذرواژهٔ جدید<input type="password" name="repeat" dir="ltr" autocomplete="new-password" minlength="10" maxlength="120" required></label>
 <p id="password-status" role="alert"></p><div class="actions"><button class="primary" type="submit">ذخیره</button><button id="close-password" class="quiet" type="button">انصراف</button></div></form></dialog>
-<main id="work">
+<main id="work" tabindex="-1">
 <section id="no-modules" class="panel" hidden><h1>دسترسی به بخش‌ها</h1><p>برای این حساب هنوز بخشی فعال نشده است.</p></section>
 <section id="users" class="panel" hidden><h1>کاربران، نقش‌ها و شعب</h1><p>یک حساب برای همهٔ ماژول‌ها. دسترسی هر حساب طبق نقش و شعبه‌های مجاز اعمال می‌شود.</p><div class="admin-columns">
-<div><h2>حساب‌های کاربری</h2><div class="list" id="people"></div></div>
+<section class="people-card"><div class="people-heading"><h2>حساب‌های کاربری</h2><output id="people-count" for="people-search" aria-live="polite"></output></div>
+<label class="people-search"><svg class="nav-icon" aria-hidden="true"><use href="#nav-search"></use></svg><input id="people-search" type="search" aria-label="جست‌وجو با نام یا نام کاربری" placeholder="جست‌وجو با نام یا نام کاربری…" autocomplete="off"></label>
+<div class="list" id="people"></div><p id="people-empty" hidden>حسابی با این مشخصات پیدا نشد.</p></section>
 <form id="user-form"><h2 id="editor-title">تعریف کاربر</h2><input name="id" type="hidden"><label>نام نمایشی<input name="name" maxlength="100" required></label><label>نام کاربری (لاتین)<input name="username" dir="ltr" maxlength="48" required></label><label>نقش<select name="role" required></select></label><fieldset id="branch-options"><legend>شعبه‌های مجاز</legend></fieldset><fieldset id="menu-options"></fieldset><label class="inline"><input name="editCapacity" type="checkbox"> تغییر ظرفیت عادی پذیرش</label><label class="inline"><input name="grantVip" type="checkbox"> افزودن سهم ویژه (VIP)</label><label>گذرواژه<input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="120" dir="ltr"><small>برای حساب موجود، خالی یعنی بدون تغییر.</small></label><label class="inline"><input name="enabled" type="checkbox" checked> حساب فعال است</label><div class="actions"><button type="submit" class="primary">ذخیره کاربر</button><button type="button" class="quiet" id="new-user">فرم جدید</button></div></form></div>
 <form id="branch-form" class="branch-editor"><h2>تغییر نام نمایندگی‌های شرکت</h2><div id="brancheditor-list" class="chips"></div><div class="actions"><label>کد شعبه<input name="id" maxlength="48" dir="ltr" pattern="[a-z0-9][a-z0-9_-]{0,47}" placeholder="نمایندگی را انتخاب کنید" readonly required></label><label>نام شعبه<input name="name" maxlength="100" required></label><button type="submit" class="primary">ثبت شعبه</button> <button type="reset" class="quiet" id="clear-branch">پاک کردن فرم</button></div></form><p id="users-status" role="status"></p></section>
 <section id="audit" class="panel" hidden><h1>رصد عملیات</h1><p>رویدادهای ثبت‌شدهٔ سامانه به همراه کاربر، نقش، زمان و شعبه. این پنل امکان حذف رویداد ندارد.</p>

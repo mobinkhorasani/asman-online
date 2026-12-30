@@ -81,3 +81,13 @@ body.integrated-report .page {width:100%;margin:0;padding:12px}
   }
 }
 @media screen { asman-card-grid.grid-2 > .panel { margin-block: 0 } }
+@media screen and (max-width:600px) {
+ .report-center #report-range {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .report-center #report-range label {min-width:0;margin:0}
+ .report-center #report-range input {width:100%;box-sizing:border-box;min-width:0}
+ .report-center #range-status {grid-column:1/-1}
+ .report-center #dashboard-sections {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr))}
+ .report-center :is(#dashboard-sections,#dashboard-modes,#report-range) button {min-height:44px}
+ .report-center .upload-toolbar {align-items:stretch}
+ .report-center .upload-toolbar input[type=file] {width:100%;min-width:0;box-sizing:border-box}
+}
