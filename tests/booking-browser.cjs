@@ -29,6 +29,16 @@ module.exports=async function run(app,cookie,setupDashboard){
    });
    assert.deepEqual(shell,{paired:true,name:true,fit:true});
    const toggle=page.locator('#theme-toggle');await toggle.click();assert.equal(await toggle.getAttribute('aria-pressed'),'true');await toggle.click();
+   await page.locator('#menu-toggle').click();
+   assert.equal(await page.locator('#work').evaluate(el=>el.inert),width<=1000);
+   await page.locator('#change-password').evaluate(button=>{button.closest('details').open=true});
+   await page.locator('#change-password').click();
+   assert.ok(await page.locator('#central-password').isVisible());
+   await page.keyboard.press('Escape');
+   assert.ok(await page.locator('#side').isVisible());
+   await page.keyboard.press('Escape');
+   assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'),'false');
+   assert.equal(await page.locator('#work').evaluate(el=>el.inert),false);
   }
   await page.setViewportSize({width:1380,height:950});
   await page.goto(app.url+'/modules/booking?view=dealer&branch=main&nav=activities');

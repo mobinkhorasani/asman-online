@@ -20,7 +20,7 @@ function reqBody(req,limit=262144){if(req._asmanBody){const buf=req._asmanBody;r
 function reveal(r,f,mime){if(!f||!fs.statSync(f,{throwIfNoEntry:false})?.isFile())return false;r.setHeader('content-type',mime||media[path.extname(f)]||'application/octet-stream');r.end(fs.readFileSync(f));return true}
 function json(res,x,status=200){res.statusCode=status;res.setHeader('content-type','application/json; charset=utf-8');res.end(JSON.stringify(x));}
 function shell(res){return reveal(res,ud('shell.html'))}
-const assets=new Set(['list-pages.js','persian-date.js','parts-ledger.js','parts-prices.js','global-theme.css','shell.js','shell.css','modules.css','Vazir.woff2','Vazir-Bold.woff2','logo.png','online-upload.js','system.js','system.css']);
+const assets=new Set(['list-pages.js','persian-date.js','parts-ledger.js','parts-prices.js','global-theme.css','theme.js','shell.js','shell.css','modules.css','Vazir.woff2','Vazir-Bold.woff2','logo.png','online-upload.js','system.js','system.css']);
 async function boot({onStage=()=>{},bookingOutboundService,inboxIntervalMs=45000,dataPath=process.env.ASMAN_DATA_DIR||path.join(dir,'local-data-v2'),port=Number(process.env.PORT||process.env.ASMAN_PORT||(process.env.ASMAN_ONLINE==='1'?80:47844))}={}){
  fs.mkdirSync(dataPath,{recursive:true});
  onStage('directory');

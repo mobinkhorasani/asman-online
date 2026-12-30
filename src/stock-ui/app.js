@@ -195,14 +195,19 @@ function openItem(a){
  const dialog=showModal(modal('item-editor',a.update?'ویرایش کالا':'کالای جدید',form),'#item-builder [name=name]');
  dialog.addEventListener('close',()=>{if(state.edit===a)state.edit=null},{once:true});
 }
+const catalogColumns=['کد کالا','شرح کالا','گروه','واحد','برچسب','مکان','موجودی فعلی','نقطه سفارش','انقضا','عملیات'];
 function catalogRow(i){
  const item='data-item="'+e(i.code)+'"';
- return `<tr class="catalog-row"><td><bdi>${e(i.code)}</bdi>${i.logistics?`<small>${e(i.logistics)}</small>`:''}</td><td>${e(i.name)}</td><td>${e(i.category||'—')}</td><td>${e(i.unit)}</td><td>${e(i.tag||'—')}</td><td>${e(itemLocations(i).join('، ')||'—')}</td><td>${number(i.current)}</td><td>${number(i.minimum)}</td><td>${pd(i.expires)}</td>
- <td><div class="inline">${state.meta.admin?action('ویرایش','edit-item',item):''}${views().includes('ledger')?action('کاردکس','ledger',item):''}${action('بارکد','label',item)}</div></td></tr>`;
+ const values=[
+  `<bdi dir="ltr">${e(i.code)}</bdi>${i.logistics?`<small><bdi>${e(i.logistics)}</bdi></small>`:''}`,
+  e(i.name),e(i.category||'—'),e(i.unit),e(i.tag||'—'),e(itemLocations(i).join('، ')||'—'),
+  number(i.current),number(i.minimum),pd(i.expires),
+  `<div class="inline">${state.meta.admin?action('ویرایش','edit-item',item):''}${views().includes('ledger')?action('کاردکس','ledger',item):''}${action('بارکد','label',item)}</div>`
+ ];
+ return `<tr class="catalog-row">${values.map((value,i)=>`<td data-label="${catalogColumns[i]}">${value}</td>`).join('')}</tr>`;
 }
 function catalogTable(items){
- const columns=['کد کالا','شرح کالا','گروه','واحد','برچسب','مکان','موجودی فعلی','نقطه سفارش','انقضا','عملیات'];
- return `<div class="scroller catalog-table"><table><thead><tr>${columns.map(n=>`<th scope="col">${n}</th>`).join('')}</tr></thead>
+ return `<div class="scroller catalog-table"><table aria-label="فهرست کالاها"><thead><tr>${catalogColumns.map(n=>`<th scope="col">${n}</th>`).join('')}</tr></thead>
  <tbody>${items.map(catalogRow).join('')||`<tr><td class="empty-state" colspan="10">${state.items.length?'کالایی با این مشخصات پیدا نشد.':'هنوز کالایی تعریف نشده است.'}</td></tr>`}</tbody></table></div>`;
 }
 function catalog(){

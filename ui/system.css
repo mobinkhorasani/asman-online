@@ -1,1 +1,13 @@
 body{overflow:auto;background:var(--bg,#f4f7fb)}.system-page{max-width:1180px;margin:auto;padding:clamp(12px,3vw,32px);color:var(--text,#203454)}.system-page header,.company-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.system-page h1,.system-page h2{margin:0 0 12px}.system-page h2{font-size:1.04rem}.system-card{padding:20px;margin-block:12px;border:1px solid var(--border,#d4e0ef);border-radius:14px;background:var(--surface,#fff)}.system-page form,.system-page label{display:grid;gap:8px}.system-page form{align-content:start;gap:14px}.system-page [hidden]{display:none!important}.compact{max-width:370px;margin:6vh auto}.system-page input:not([type=checkbox]),.system-page select{min-width:0;width:100%;padding:9px}.system-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));align-items:start;gap:12px}.system-page button,.system-page summary{min-height:44px;cursor:pointer}.system-page summary{padding:9px 0}.system-page .inline{display:flex;align-items:center;gap:8px}.system-page fieldset{border:1px solid #d4e0ef;border-radius:8px}.person{display:block;width:100%;text-align:start;margin-bottom:8px}.system-page #users{margin-bottom:12px}.system-page #status:empty{display:none}.system-page ul{padding-inline-start:20px}.system-page #status{padding:10px;background:#e8f1ff;border-radius:8px}
+@media screen {
+ .system-page .system-card {min-inline-size:0;color:var(--fg);border-color:var(--line)}
+ .system-page .company-bar {align-items:end}
+ .system-page .company-bar>label {min-inline-size:min(16rem,100%)}
+ .system-page .system-grid {align-items:start}
+ .system-page button:not(#theme-toggle),.system-page summary {border-radius:7px}
+ .system-page form>button:last-child {justify-self:start}
+ .system-page #users .person {overflow-wrap:anywhere}
+ .system-page #branches li {padding-block:6px}
+ .system-page #branches li+li {border-block-start:1px solid var(--line)}
+ .system-page #status:not(:empty) {background:var(--pale);color:var(--fg)}
+}

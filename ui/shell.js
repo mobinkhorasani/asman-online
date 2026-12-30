@@ -1,20 +1,5 @@
 'use strict';
 const q=s=>document.querySelector(s), id=s=>document.getElementById(s);
-const themeKey='asman-display-theme';
-const attachedTheme=new WeakSet();
-function displayTheme(){return localStorage.getItem(themeKey)==='dark'?'dark':'light';}
-function syncTheme(doc=document){
- if(!doc?.documentElement||!doc.head)return;
- const mode=displayTheme(),dark=mode==='dark';
- doc.documentElement.dataset.theme=mode;doc.documentElement.classList.toggle('asman-dark',dark);
- if(doc.body?.querySelector('#periodSelect')||doc.location?.pathname==='/modules/vehicle')doc.body?.classList.toggle('dark',dark);
- if(!doc.querySelector('link[href="/assets/global-theme.css"]')){const link=doc.createElement('link');link.rel='stylesheet';link.href='/assets/global-theme.css';doc.head.append(link);}
- if(!attachedTheme.has(doc)){attachedTheme.add(doc);doc.addEventListener('load',e=>{if(e.target?.tagName==='IFRAME')syncTheme(e.target.contentDocument)},true);}
- for(const frame of doc.querySelectorAll('iframe'))syncTheme(frame.contentDocument);
- const b=doc.getElementById('theme-toggle');if(b){const label=dark?'فعال کردن نمای روشن':'فعال کردن نمای تیره';b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(dark));}
-}
-document.getElementById('theme-toggle').onclick=()=>{localStorage.setItem(themeKey,displayTheme()==='dark'?'light':'dark');syncTheme()};
-window.addEventListener('storage',e=>{if(e.key===themeKey)syncTheme()});syncTheme();
 const create=(tag,txt,c)=>{const a=document.createElement(tag);if(txt!==undefined)a.textContent=txt;if(c)a.className=c;return a};
 const catalog={
  'booking-dealer':['/modules/booking?view=dealer','نوبت‌دهی','calendar-days'],
@@ -107,6 +92,7 @@ function branchOptions(){
 }
 function menuGroup(key,name,icon,content,nested=false){
  const group=create('details',undefined,nested?'side-tree tree-inner':'side-tree');
+ group.dataset.group=key;
  group.open=expanded.has(key);
  group.addEventListener('toggle',()=>{
   if(!group.isConnected)return;
@@ -127,6 +113,9 @@ function drawTree(k,items){
 }
 function updateNav(){
  const nav=id('side-nav'), groups=[];
+ const focused=document.activeElement;
+ const previous=nav.contains(focused)?focused:null;
+ const scroll=nav.scrollTop;
  const dealer=available('booking-dealer'), customer=available('booking-customer')&&allowedLeaf('booking-customer','start');
  if(dealer||customer){
   const body=dealer?drawTree('booking-dealer',trees['booking-dealer']):create('div',undefined,'tree-leaves');
@@ -146,10 +135,19 @@ function updateNav(){
  if(available('users'))settings.append(navBtn('users'));
  settings.append(passwordButton);
  nav.append(menuGroup('general-settings','تنظیمات کلی','settings',settings));
+ const first=Array.from(nav.querySelectorAll('[data-tab]')).find(b=>b.dataset.tab===active);
  for(const button of nav.querySelectorAll('[data-tab]')){
-  const current=button.dataset.tab===active&&(!button.dataset.section||button.dataset.section===sectionName);
+  const current=button.dataset.tab===active&&(!button.dataset.section||button.dataset.section===sectionName||(!sectionName&&button===first));
   if(current)button.setAttribute('aria-current','page');
  }
+ if(previous){
+  const replacement=Array.from(nav.querySelectorAll('button,summary')).find(el=>
+   previous.id ? el.id===previous.id : previous.tagName==='SUMMARY'
+    ? el.tagName==='SUMMARY'&&el.parentElement.dataset.group===previous.parentElement.dataset.group
+    : el.dataset.tab===previous.dataset.tab&&el.dataset.section===previous.dataset.section);
+  (replacement||id('menu-toggle')).focus({preventScroll:true});
+ }
+ nav.scrollTop=scroll;
 }
 function listAll(items){return items.flatMap(x=>x[3]?[x,...listAll(x[3])]:[x])}
 function isBooking(k){return k.startsWith('booking-')}
@@ -188,17 +186,24 @@ function applySection(f,k,section){
  if(k==='vehicle'&&(el.hidden||el.classList.contains('hidden')))return;
  el.click();
 }
+const narrowMenu=matchMedia('(max-width:1000px)');
 function setMenu(open){
  const toggle=id('menu-toggle'),side=id('side');
  const restoreFocus=document.activeElement===toggle||(!open&&side.contains(document.activeElement));
  const host=open?side.querySelector('.side-head'):q('.top-start');
  side.hidden=!open;
  if(toggle.parentElement!==host)host.prepend(toggle);
+ const overlay=open&&narrowMenu.matches;
+ id('work').inert=overlay;
+ q('.top').inert=overlay;
+ id('skip-work').inert=overlay;
+ if(overlay){side.setAttribute('role','dialog');side.setAttribute('aria-modal','true');}
+ else{side.removeAttribute('role');side.removeAttribute('aria-modal');}
  toggle.setAttribute('aria-expanded',String(open));
  toggle.setAttribute('aria-label',open?'بستن منوی اصلی':'باز کردن منوی اصلی');
  id('desktop').classList.toggle('menu-open',open);
  id('shade').hidden=!open;
- if(restoreFocus)toggle.focus({preventScroll:true});
+ if(restoreFocus||overlay)toggle.focus({preventScroll:true});
 }
 function measure(){document.documentElement.style.setProperty('--top-height',id('desktop').querySelector('.top').offsetHeight+'px')}
 function activate(k,push=true,requested=''){
@@ -259,7 +264,14 @@ function changeBranch(next){
 id('global-branch').addEventListener('change',e=>changeBranch(e.target.value));
 async function refresh(){
  session=await req('/shell/session');if(session.user?.role==='system'){location.replace('/system');return}id('desktop').hidden=!session.logged;id('account').hidden=session.logged;clearError();
- if(session.logged){id('signed-name').textContent=session.user.name;id('signed-name').title=session.roles[session.user.role]||'';branchOptions();measure();restoreRoute();return;}
+ if(session.logged){
+  id('signed-name').textContent=session.user.name;
+  id('signed-name').title=session.user.name;
+  id('company-name').textContent=session.company?.name||'';
+  id('account-role').textContent=session.roles[session.user.role]||'';
+  branchOptions();measure();restoreRoute();return;
+ }
+ id('people-search').value='';
  id('login-title').textContent=session.setup?'راه‌اندازی آسمان':'ورود به آسمان';id('login-help').textContent=session.setup?'حساب مدیر ارشد را بسازید. این حساب می‌تواند کاربران و شعبه‌ها را تعریف کند.':'با حساب کاری خود وارد شوید.';
  id('first-name').hidden=!session.setup;id('first-display').required=session.setup;
  id('retype').hidden=!session.setup;id('password2').required=session.setup;
@@ -285,11 +297,27 @@ id('login').addEventListener('submit',async e=>{e.preventDefault();clearError();
  const password=id('password').value;if(session.setup&&password!==id('password2').value)throw Error('تکرار گذرواژه یکسان نیست.');
  await req(session.setup?'/shell/setup':'/shell/login',{username:id('username').value,password,name:id('first-display').value});e.target.reset();await refresh();
  }catch(e){error(e)}finally{id('login-btn').disabled=false}});
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b||!session?.logged)return;const fromSide=!!b.closest('#side');activate(b.dataset.tab,true,b.dataset.section||'');if(fromSide&&matchMedia('(max-width:1000px)').matches)setMenu(false)});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-tab]');
+ if(!b||!session?.logged)return;
+ const fromSide=!!b.closest('#side');
+ activate(b.dataset.tab,true,b.dataset.section||'');
+ if(fromSide&&narrowMenu.matches){setMenu(false);id('work').focus();}
+});
+id('skip-work').onclick=()=>id('work').focus();
 id('menu-toggle').onclick=()=>setMenu(id('side').hidden);
-matchMedia('(max-width:1000px)').addEventListener('change',e=>{if(e.matches&&!id('side').hidden)setMenu(false)});
+narrowMenu.addEventListener('change',()=>{if(!id('side').hidden)setMenu(false)});
 id('shade').onclick=()=>{setMenu(false);id('menu-toggle').focus()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!id('side').hidden){setMenu(false);id('menu-toggle').focus()}});
+document.addEventListener('keydown',e=>{
+ if(id('side').hidden||document.querySelector('dialog[open]'))return;
+ if(e.key==='Escape'){setMenu(false);id('menu-toggle').focus();return;}
+ if(e.key==='Tab'&&narrowMenu.matches){
+  const controls=Array.from(id('side').querySelectorAll('button:not(:disabled),summary')).filter(el=>el.getClientRects().length&&(!el.checkVisibility||el.checkVisibility()));
+  const first=controls[0],last=controls.at(-1);
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+ }
+});
 id('logout').addEventListener('click',async()=>{try{if(id('frames').childElementCount&&!confirm('از آسمان خارج می‌شوی. تغییرات ذخیره‌نشده در ماژول‌ها بسته می‌شود. ادامه می‌دهی؟'))return;
  await req('/shell/logout',{});stopAudit();af.reset();id('audit-table').replaceChildren();id('audit-status').textContent='';aField('uid').replaceChildren();aField('branch').replaceChildren();id('frames').replaceChildren();active='';staff=null;bookingTabs=null;customerEligible=null;globalBranch='';sectionName='';expanded.clear();setMenu(false);history.replaceState(null,'',location.pathname);await refresh()}catch(e){error(e)}});
 window.addEventListener('hashchange',()=>{if(session?.logged)restoreRoute()});
@@ -342,10 +370,34 @@ function editUser(obj){
  const fs=id('branch-options');fs.replaceChildren(create('legend','شعبه‌های مجاز'));
  for(const b of staff.branches){const lab=create('label',undefined,'branch-check'), ck=create('input');ck.type='checkbox';ck.name='branch';ck.value=b.id;ck.checked=a.branches?.includes(b.id)||false;lab.append(ck,document.createTextNode(b.name));fs.append(lab)}
  fs.hidden=uField('role').value==='senior';editMenus(a);
+ for(const row of id('people').querySelectorAll('[data-account]'))row.setAttribute('aria-pressed',String(row.dataset.account===a.id));
 }
+function accountQuery(value){
+ return value.normalize('NFKC').toLowerCase()
+  .replace(/[۰-۹]/g,digit=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))
+  .replace(/[٠-٩]/g,digit=>'٠١٢٣٤٥٦٧٨٩'.indexOf(digit))
+  .replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c]+/g,'');
+}
+function drawPeople(){
+ if(!staff)return;
+ const term=accountQuery(id('people-search').value);
+ const rows=staff.users.filter(user=>[user.name,user.username].some(value=>accountQuery(value).includes(term)));
+ id('people-count').textContent=fmt.format(rows.length)+' حساب';
+ id('people-empty').hidden=rows.length!==0;
+ AsmanList.nodes(id('people'),rows,x=>{
+  const row=create('button',undefined,'person');
+  row.type='button';row.dataset.account=x.id;row.setAttribute('aria-pressed',String(uField('id').value===x.id));
+  const state=create('span',x.enabled?'فعال':'غیرفعال','account-state');state.dataset.enabled=String(!!x.enabled);
+  const meta=create('small',staff.roles[x.role]+' · ');const username=create('bdi',x.username);username.dir='ltr';meta.append(username);
+  row.append(create('strong',x.name),state,meta);
+  row.onclick=()=>{editUser(x);uField('name').focus();};
+  return row;
+ },'people');
+}
+id('people-search').addEventListener('input',drawPeople);
 async function openUsers(keep){
  staff=await req('/shell/users');const f=uField('role');f.replaceChildren(...Object.entries(staff.roles).map(([v,n])=>new Option(n,v)));
- const l=id('people');AsmanList.nodes(l,staff.users,x=>{const b=create('button',undefined,'person');b.type='button';b.append(create('strong',x.name),create('span',x.enabled?'فعال':'غیرفعال'),create('small',staff.roles[x.role]+' · '+x.username));b.onclick=()=>editUser(x);return b},'people');
+ drawPeople();
  const bx=id('brancheditor-list');AsmanList.nodes(bx,staff.branches,x=>{const b=create('button',x.name,'quiet');b.type='button';b.onclick=()=>{clearSaveStatus();const f=id('branch-form');f.elements.namedItem('id').value=x.id;f.elements.namedItem('id').readOnly=true;f.elements.namedItem('name').value=x.name;f.elements.namedItem('name').focus()};return b},'branches');
  editUser(keep&&staff.users.find(x=>x.id===keep));
 }

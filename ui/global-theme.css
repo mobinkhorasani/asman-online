@@ -1,5 +1,5 @@
-.theme-foot{margin-block-start:auto;padding-block:12px 4px;position:sticky;bottom:0;background:inherit}
-#side:not([hidden]){display:flex;flex-direction:column}#side>*{flex-shrink:0}
+#side:not([hidden]){display:flex;flex-direction:column}
+#side>.side-head,#side>.sidebar-footer{flex:none}
 #theme-toggle{display:inline-grid;place-items:center;width:42px;height:42px}
 #theme-toggle .sun,.asman-dark #theme-toggle .moon{display:none}.asman-dark #theme-toggle .sun{display:block}
 @media screen{
@@ -26,4 +26,56 @@ html.asman-dark,html.asman-dark body{
 @media screen{
 .asman-dark :is(header,aside,nav,.tile,.navpane,.metric-card,.finder,.booking,.stat,.summary,.ticket,.service,.capacity-day,.capacity-metric,.schedule-calendar,.day-card,.calendar-popover,.settings,.stock-dialog,.report-tabs,.operator-toolbar,.capacity-editor-box,.capacity-station,.capacity-filter-bar,.quick-inline-contact,.management-card,.global-message,.month-grid,.month-day,.month-weekday,.steps b,.allocation,.guided-issues,.service-total,.search,.inline-note,.badge,.float,.selected-services,.date-trigger,.modal .form-footer){background-color:#192637!important;background-image:none!important;border-color:#374b65!important;color:#e4edf9!important}
 .asman-dark :is(.tile b,.metric-card b,.stat strong,.selected-heading,.service strong,.side-nav-button,.side-tree>summary){color:#a7cdff!important}
+}
+
+/* These tokens also reach the same-origin module frames through the shell. */
+@media screen {
+ :root {
+  --ui-text:#1b3455; --ui-subtle:#50637d; --ui-line:#d9e2ed;
+  --ui-soft:#f2f5fa; --ui-hover:#edf4ff; --ui-focus:#155ab8;
+ }
+ html.asman-dark {
+  --ui-text:#e4edf9; --ui-subtle:#bac9dc; --ui-line:#41536b;
+  --ui-soft:#233249; --ui-hover:#293e59; --ui-focus:#a6ccff;
+ }
+ :is(button,a,summary,input,select,textarea):focus-visible {
+  outline:2px solid var(--ui-focus);outline-offset:2px;
+ }
+ :where(button,summary,a) {touch-action:manipulation}
+ :where(dialog,[role=dialog]) {overscroll-behavior:contain}
+ :where(.table-wrap,.rotation-table-wrap,.report-table-wrap,.scroller) {
+  max-inline-size:100%;min-inline-size:0;overscroll-behavior-inline:contain;
+ }
+ :is(.scroller,.table-wrap,.rotation-table-wrap,.report-table-wrap,.tbl) table {
+  font-variant-numeric:tabular-nums;
+ }
+ :is(.scroller,.table-wrap,.rotation-table-wrap,.report-table-wrap) thead th {
+  background-color:var(--ui-soft);color:var(--ui-text);border-block-end:1px solid var(--ui-line);
+ }
+ asman-list-more .list-more {min-height:40px;border-radius:7px}
+ .form-footer,.stock-dialog .actions,.main-content>footer,.rotation-page>footer,.report-asia .footer {
+  flex-wrap:wrap;row-gap:8px;border-block-start:1px solid var(--ui-line);
+ }
+ .main-content>footer,.report-asia .footer {color:var(--ui-subtle);line-height:1.7;overflow-wrap:anywhere}
+ .asman-dark :is(.people-card,.branch-editor,#user-form,.signin,.system-card) {background:var(--surface);color:var(--fg);border-color:var(--line)}
+ .asman-dark :is(.primary,button.primary) {background:#255db0;color:#fff;border-color:#4e83cd}
+ .asman-dark #audit-table .detail-code,.asman-dark #menu-options :is(output,summary small) {color:var(--ui-subtle)}
+ .asman-dark #menu-options .rights-group {background:var(--surface);border-color:var(--line)}
+ .asman-dark #side .side-nav-button[aria-current=page],.asman-dark #people .person[aria-pressed=true] {background:var(--ui-hover)!important;color:var(--ui-text)!important}
+ .asman-dark #side :is(.side-tree>summary,.side-nav-button):not([aria-current=page]) {background:transparent!important}
+ .asman-dark #side :is(.side-tree>summary,.side-nav-button):hover {background:var(--ui-hover)!important}
+ .asman-dark .top .brand {background:transparent!important}
+ .asman-dark .brand strong {color:#a6caff}
+ .asman-dark #audit-table .audit-tag {background:var(--pale);color:var(--blue);border-color:var(--line)}
+}
+@media (hover:hover) and (pointer:fine) {
+ :is(.table-wrap,.rotation-table-wrap,.report-table-wrap,.catalog-table) tbody tr:hover {
+  background-color:var(--ui-hover);
+ }
+}
+@media screen and (pointer:coarse) {
+ :is(.tree-leaves,.form-footer,.stock-dialog .actions,.upload-toolbar,.section-buttons,asman-list-more) button {min-block-size:44px}
+}
+@media (prefers-reduced-motion:reduce) {
+ .side-tree>summary::after,.menu-toggle,.person,.list-more,.nav-btn {transition:none;scroll-behavior:auto}
 }
