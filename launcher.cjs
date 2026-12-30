@@ -21,13 +21,14 @@ function reveal(r,f,mime){if(!f||!fs.statSync(f,{throwIfNoEntry:false})?.isFile(
 function json(res,x,status=200){res.statusCode=status;res.setHeader('content-type','application/json; charset=utf-8');res.end(JSON.stringify(x));}
 function shell(res){return reveal(res,ud('shell.html'))}
 const assets=new Set(['list-pages.js','persian-date.js','parts-ledger.js','parts-prices.js','global-theme.css','shell.js','shell.css','modules.css','Vazir.woff2','Vazir-Bold.woff2','logo.png','online-upload.js','system.js','system.css']);
-async function boot({onStage=()=>{},dataPath=process.env.ASMAN_DATA_DIR||path.join(dir,'local-data-v2'),port=Number(process.env.PORT||process.env.ASMAN_PORT||(process.env.ASMAN_ONLINE==='1'?80:47844))}={}){
+async function boot({onStage=()=>{},bookingOutboundService,inboxIntervalMs=45000,dataPath=process.env.ASMAN_DATA_DIR||path.join(dir,'local-data-v2'),port=Number(process.env.PORT||process.env.ASMAN_PORT||(process.env.ASMAN_ONLINE==='1'?80:47844))}={}){
  fs.mkdirSync(dataPath,{recursive:true});
  onStage('directory');
  const access=createAccess(dataPath);
  const {listBranches,listUsers,allow,can,audit,allBranches,onBranch}=access;
  const {ASIA}=require(path.join(src,'access.cjs'));
  const companySms=JSON.parse(process.env.ASMAN_COMPANY_SMS||'{}');
+ const lineKey=process.env.IPPANEL_9117_API_KEY?.trim();
  const smsFor=id=>id===ASIA?{webhookUrl:process.env.SMS_WEBHOOK_URL,webhookToken:process.env.SMS_WEBHOOK_TOKEN,replyToken:process.env.ASMAN_SMS_REPLY_TOKEN}:companySms[id]||{};
  const partsHtml=read('modules/parts-original.html').toString('utf8');
  const vehicleHtml=read('modules/vehicle-original.html').toString('utf8');
@@ -48,7 +49,8 @@ async function boot({onStage=()=>{},dataPath=process.env.ASMAN_DATA_DIR||path.jo
   const modules=[first,...fs.readdirSync(modulesRoot,{recursive:true}).map(String).filter(x=>(x.endsWith('.js')||x.endsWith('.mjs'))&&x!==first)].map(f=>({type:'ESModule',path:path.join(modulesRoot,f)}));
   const openBooking=()=>new Miniflare({host:'127.0.0.1',port:0,log:new Log(LogLevel.ERROR),rootPath:dir,modules,modulesRoot,
    compatibilityDate:'2026-05-15',compatibilityFlags:['nodejs_compat'],
-   bindings:{ASMAN_LOOPBACK_KEY:loopbackKey,...(sms.webhookUrl?{SMS_WEBHOOK_URL:sms.webhookUrl,...(sms.webhookToken?{SMS_WEBHOOK_TOKEN:sms.webhookToken}:{})}:{})},d1Databases:{DB:'asman-original-booking-v1'},d1Persist:path.join(dataPath,'booking-d1'),cf:{},liveReload:false});
+   ...(bookingOutboundService?{outboundService:bookingOutboundService}:{}),
+   bindings:{ASMAN_LOOPBACK_KEY:loopbackKey,...(legacy&&lineKey?{IPPANEL_9117_API_KEY:lineKey}:{}),...(sms.webhookUrl?{SMS_WEBHOOK_URL:sms.webhookUrl,...(sms.webhookToken?{SMS_WEBHOOK_TOKEN:sms.webhookToken}:{})}:{})},d1Databases:{DB:'asman-original-booking-v1'},d1Persist:path.join(dataPath,'booking-d1'),cf:{},liveReload:false});
   let mf=openBooking();
   const prepareBooking=async()=>{const db=await mf.getD1Database('DB');const sql=read('booking/schema.sql').toString('utf8').replace(/CREATE TABLE /i,'CREATE TABLE IF NOT EXISTS ');await db.prepare(sql.trim().replace(/;$/,'')).run();
     if(!legacy)await db.prepare("INSERT OR IGNORE INTO records(id,kind,data) VALUES('booking-v2','state',?)").bind(JSON.stringify({branches:[],appointments:[],messages:[],revision:0,exampleBranchesSeeded:true})).run();};
@@ -69,6 +71,32 @@ async function boot({onStage=()=>{},dataPath=process.env.ASMAN_DATA_DIR||path.jo
  }
  onStage('primary');
  const primary=await openRuntime(dataPath,ASIA);
+ let primaryTail=Promise.resolve();
+ function withPrimaryBooking(work){
+  if(!lineKey)return work();
+  const task=primaryTail.then(()=>bookingPersist.withBookingLock(work));
+  primaryTail=task.catch(()=>{});
+  return task;
+ }
+ let polling=null, nextPoll=0, inboxDirty=false;
+ async function syncInbox(){
+  if(!lineKey)return;
+  if(polling)return polling;
+  if(Date.now()<nextPoll)return;
+  nextPoll=Date.now()+inboxIntervalMs;
+  polling=withPrimaryBooking(async()=>{
+   await primary.refreshBooking();
+   const reply=await primary.mf.dispatchFetch('http://asman.internal/internal/ippanel-inbox',{method:'POST',headers:{'x-asman-loopback-key':primary.loopbackKey}});
+   if(!reply.ok)throw Error('IPPanel inbox unavailable');
+   if((await reply.json()).changed)inboxDirty=true;
+   if(inboxDirty){
+    await primary.persistBooking();
+    if(!process.env.DATABASE_URL)await blobPersist.save(dataPath);
+    inboxDirty=false;
+   }
+  }).catch(()=>console.error('IPPanel 9117 inbox sync failed; scheduled for retry')).finally(()=>{polling=null});
+  return polling;
+ }
  const databases=require(path.join(src,'company-databases.cjs')).createCompanyDatabases(dataPath+'-companies',openRuntime);
  onStage('company-database');
  if(process.env.ASMAN_ONLINE==='1')await databases.provision('tejarat-khosrovani');
@@ -135,7 +163,7 @@ async function boot({onStage=()=>{},dataPath=process.env.ASMAN_DATA_DIR||path.jo
      const reply=await runtime.mf.dispatchFetch(origin+'/api/sms/attendance',{method:'POST',headers:{'content-type':'application/json','x-asman-loopback-key':runtime.loopbackKey},body});
      const response={data:await reply.text(),status:reply.status};if(reply.ok)await runtime.persistBooking();return response;
     };
-    const reply=companyId===ASIA?await deliver(primary):await databases.run(companyId,true,deliver);
+    const reply=companyId===ASIA?await withPrimaryBooking(()=>deliver(primary)):await databases.run(companyId,true,deliver);
     res.statusCode=reply.status;res.setHeader('content-type','application/json; charset=utf-8');return res.end(reply.data);
    }
    if(isGet&&p.startsWith('/assets/')&&assets.has(p.slice(8)))return reveal(res,ud(p.slice(8)));
@@ -210,7 +238,14 @@ async function boot({onStage=()=>{},dataPath=process.env.ASMAN_DATA_DIR||path.jo
    }
    return json(res,{error:'مسیر پیدا نشد.'},404);
    };
-   if(user.companyId===ASIA)return await operate(primary);
+   if(user.companyId===ASIA){
+    if(['/modules/booking','/api/booking','/api/summary'].includes(p)){
+     // Also catch up when a serverless instance wakes for a dealership visit.
+     if(isGet&&can(user,'booking-dealer')&&allow(user,'main'))await syncInbox();
+     return await withPrimaryBooking(()=>operate(primary));
+    }
+    return await operate(primary);
+   }
    // Mutating responses are released only after the independent database is durable.
    if(isGet)return await databases.run(user.companyId,false,operate);
    const originalEnd=res.end,originalWrite=res.write, chunks=[];
@@ -224,7 +259,9 @@ async function boot({onStage=()=>{},dataPath=process.env.ASMAN_DATA_DIR||path.jo
  const listenHost=process.env.ASMAN_ONLINE==='1'?'0.0.0.0':'127.0.0.1';
  try{await new Promise((ok,no)=>{server.once('error',no);server.listen(port,listenHost,ok);});}
  catch(e){await primary.close();throw e}
- return {server,get mf(){return primary.mf},url:'http://127.0.0.1:'+server.address().port,close:async()=>{await new Promise(r=>server.close(r));await databases.close();await primary.close();access.close()}};
+ const pollTimer=lineKey?setInterval(syncInbox,inboxIntervalMs):null;
+ pollTimer?.unref();
+ return {server,get mf(){return primary.mf},url:'http://127.0.0.1:'+server.address().port,close:async()=>{clearInterval(pollTimer);await new Promise(r=>server.close(r));await primaryTail;await databases.close();await primary.close();access.close()}};
 }
 module.exports={boot};
 if(require.main===module)boot().then(x=>{console.log('Asman Online | '+x.url);const stop=()=>x.close().then(()=>process.exit(0));process.once('SIGINT',stop);process.once('SIGTERM',stop);}).catch(e=>{console.error(e);process.exitCode=1;});

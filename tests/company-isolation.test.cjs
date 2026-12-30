@@ -7,7 +7,7 @@ const {DatabaseSync}=require('node:sqlite');
 const {boot}=require('../launcher.cjs');
 
 test('existing Asia database and separate dealership workspace',async t=>{
-  for(const key of ['DATABASE_URL','BLOB_READ_WRITE_TOKEN','BLOB_STORE_ID','VERCEL_OIDC_TOKEN','ASMAN_ONLINE','SMS_WEBHOOK_URL','ASMAN_SRC'])delete process.env[key];
+  for(const key of ['IPPANEL_9117_API_KEY','DATABASE_URL','BLOB_READ_WRITE_TOKEN','BLOB_STORE_ID','VERCEL_OIDC_TOKEN','ASMAN_ONLINE','SMS_WEBHOOK_URL','ASMAN_SRC'])delete process.env[key];
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'asman-companies-')), dataPath=path.join(root,'data');
   await fs.mkdir(dataPath);
   const old=new DatabaseSync(path.join(dataPath,'asman-control.sqlite'));

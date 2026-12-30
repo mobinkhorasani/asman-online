@@ -8,7 +8,7 @@ const path=require('node:path');
 const {boot}=require('../launcher.cjs');
 
 test('booking capacity and dealership workflows on the packaged application',async t=>{
-  for(const key of ['DATABASE_URL','BLOB_READ_WRITE_TOKEN','BLOB_STORE_ID','VERCEL_OIDC_TOKEN','SMS_WEBHOOK_TOKEN','ASMAN_SRC','ASMAN_COOKIE_SECURE','ASMAN_ONLINE','SMS_WEBHOOK_URL'])delete process.env[key];
+  for(const key of ['IPPANEL_9117_API_KEY','DATABASE_URL','BLOB_READ_WRITE_TOKEN','BLOB_STORE_ID','VERCEL_OIDC_TOKEN','SMS_WEBHOOK_TOKEN','ASMAN_SRC','ASMAN_COOKIE_SECURE','ASMAN_ONLINE','SMS_WEBHOOK_URL'])delete process.env[key];
   const dataPath=await fs.mkdtemp(path.join(os.tmpdir(),'asman-capacity-'));
   const app=await boot({dataPath,port:0});
   t.after(async()=>{await app.close();await fs.rm(dataPath,{recursive:true,force:true})});
