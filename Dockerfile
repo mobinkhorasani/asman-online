@@ -1,6 +1,10 @@
 FROM node:24-bookworm-slim
 
 WORKDIR /app
+# Miniflare passes this PEM bundle to workerd for verified outbound HTTPS on Linux.
+RUN node -e "require('node:fs').writeFileSync('/app/node-ca.pem', require('node:tls').rootCertificates.join('\n') + '\n')"
+ENV NODE_EXTRA_CA_CERTS=/app/node-ca.pem
+
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts
 
