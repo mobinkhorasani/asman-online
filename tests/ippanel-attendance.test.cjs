@@ -34,13 +34,27 @@ test('9117 attendance messages use the dedicated line and verified inbox records
   const initial=await (await fetch(url,{headers})).json();
   assert.deepEqual(initial.bookingSmsBranches,['main']);
   assert.equal(initial.smsConnected,false); // Customer OTP still has its own gateway.
+  const footer='برای تأیید حضور، عدد ۱ و برای لغو نوبت، عدد ۲ را در پاسخ به همین پیامک بفرستید.';
+  const defaults=initial.branches.find(b=>b.id==='main').templates;
+  for(const key of ['reserved','reminder','moved'])assert.ok(defaults[key].endsWith('\n'+footer),key);
+  for(const key of ['registered','confirmed','cancelled','affected'])assert.ok(!defaults[key].includes(footer),key);
   const db=await app.mf.getD1Database('DB');
   const state=JSON.parse((await db.prepare("SELECT data FROM records WHERE id='booking-v2'").first()).data);
+  const saved=state.branches.find(b=>b.id==='main').templates;
+  const legacyPrompt='اگر در موعد نوبت مراجعه می‌کنید، عدد 1 و اگر مراجعه نمی‌کنید، عدد 2 را در پاسخ ارسال کنید.';
+  saved.reserved=defaults.reserved.split('\n')[0];
+  saved.moved=defaults.moved.replace(footer,legacyPrompt);
+  saved.reminder='یادآوری شرکت برای {name} در {time}';
+  state.messages.push({id:'archived',event:'reminder',branchId:'main',text:legacyPrompt,status:'تحویل به درگاه'});
   const appointment=(id, number, branchId)=>({id,code:id,name:'نمونه',owner:'fixture',date:'2090-10-12',time:'09:00',mobile:number,
     branchId,car:'نمونه',serviceIds:[],serviceNames:[],allocations:[],demands:{},status:'در انتظار تأیید مشتری',history:[]});
   state.appointments=[appointment('first','09000000001','main'),appointment('second','09000000002','main'),
     appointment('other','09000000001','example-366'),appointment('amb-a','09000000003','main'),appointment('amb-b','09000000003','main')];
   await db.prepare("UPDATE records SET data=? WHERE id='booking-v2'").bind(JSON.stringify(state)).run();
+  const settings=(await (await fetch(url,{headers})).json()).branches.find(b=>b.id==='main').templates;
+  assert.equal(settings.reserved,defaults.reserved);
+  assert.equal(settings.moved,defaults.moved);
+  assert.equal(settings.reminder,saved.reminder);
   const inbound=(id,number,text,senderLine=line,delta=0)=>({messages_inbox_id:id,number:senderLine,
     from:'+98'+number.slice(1),message:text,time:Math.floor(Date.now()/1000)+delta});
   inbox.push(inbound(40,'09000000001','2'));
@@ -51,7 +65,8 @@ test('9117 attendance messages use the dedicated line and verified inbox records
   const deliveryState=JSON.parse((await db.prepare("SELECT data FROM records WHERE id='booking-v2'").first()).data);
   assert.equal(sent.length,4,JSON.stringify(deliveryState.messages.map(m=>[m.event,m.status,m.error])));
   assert.deepEqual(sent[0].params.recipients,['+989000000001']);
-  assert.ok(sent.every(m=>m.from_number===line&&m.sending_type==='webservice'&&/[۱1]/.test(m.message)&&/[۲2]/.test(m.message)));
+  assert.ok(sent.every(m=>m.from_number===line&&m.sending_type==='webservice'&&m.message==='یادآوری شرکت برای نمونه در 09:00\n'+footer));
+  assert.equal(deliveryState.messages.find(m=>m.id==='archived').text,legacyPrompt);
   inbox.push(inbound(41,'09000000001','2','+981000111'),inbound(42,'09000000002','1',line,-300),
     inbound(43,'09000000001','۱'),inbound(44,'09000000002','۲'),inbound(45,'09000000003','۱'));
   // Exercise the same scheduled poll as production and inspect the persisted records.
