@@ -36,3 +36,185 @@
 .asman-dark .receipt-tables h3,.asman-dark .category-card{background:#21344d;color:#e2edfa}
 .asman-dark .receipt-tables th{color:#c3d6ec}
 @media(max-width:680px){.booking-receipt .receipt-tables{grid-template-columns:minmax(0,1fr)}}
+/* Shared by the customer journey and the dealership's booking dialog. */
+@media screen {
+  .booking-journey {
+    --journey-ink: #162f50;
+    --journey-muted: #506781;
+    --journey-line: #d2deec;
+    --journey-wash: #eff5fc;
+    --journey-paper: #fff;
+    --journey-accent: #1958b3;
+    --journey-selected: #e4efff;
+    --journey-pad: clamp(14px, 2.1vw, 26px);
+    color: var(--journey-ink);
+    container: booking-journey / inline-size;
+  }
+  .asman-dark .booking-journey {
+    --journey-ink: #edf4ff;
+    --journey-muted: #b7c9e2;
+    --journey-line: #405573;
+    --journey-wash: #23354d;
+    --journey-paper: #182638;
+    --journey-accent: #97beff;
+    --journey-selected: #29486e;
+  }
+  .booking-journey .journey-steps {
+    display: flex; list-style: none; margin: 0; padding: 13px var(--journey-pad);
+    border-block-end: 1px solid var(--journey-line); background: var(--journey-paper);
+  }
+  .booking-journey .journey-steps li {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px;
+    font-size: .8rem; line-height: 1.5; color: var(--journey-muted);
+  }
+  .journey-steps li:not(:last-child)::after {
+    content: ''; flex: 1; height: 1px; background: var(--journey-line); margin-inline: 3px 9px;
+  }
+  .journey-marker {
+    width: 25px; height: 25px; flex: none; display: grid; place-items: center;
+    border: 1px solid var(--journey-line); border-radius: 50%; font-variant-numeric: tabular-nums;
+  }
+  .journey-steps [aria-current] {font-weight: 750}
+  .journey-steps [aria-current] .journey-marker {background: #1958b3; border-color: #1958b3; color: white}
+  .journey-steps .is-done .journey-marker {background: var(--journey-selected); color: var(--journey-accent)}
+  .booking-journey .journey-profile {
+    display: grid; grid-template-columns: minmax(195px, .8fr) minmax(0, 1.55fr);
+    align-items: stretch; min-width: 0; background: var(--journey-paper);
+    border: 1px solid var(--journey-line); border-radius: 15px;
+  }
+  .journey-profile > section {min-width: 0; margin: 0; padding: var(--journey-pad)}
+  .journey-profile > .journey-contact {
+    background: var(--journey-wash); border-inline-end: 1px solid var(--journey-line);
+    border-start-start-radius: 14px; border-end-start-radius: 14px;
+  }
+  .booking-journey .journey-profile h3 {
+    display: flex; align-items: center; gap: 8px; margin: 0 0 18px;
+    color: var(--journey-ink); font-size: 1.05rem; font-weight: 750;
+  }
+  .journey-profile h3 svg {color: var(--journey-accent); flex: none}
+  .journey-contact .cp34-actions, .journey-contact .quick-inline-contact {
+    display: grid; justify-content: stretch; align-items: start; gap: 16px;
+    background: transparent; border: 0; padding: 0; margin: 0;
+  }
+  .journey-contact .cp34-phone {display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px}
+  .journey-contact .cp34-phone > svg {display: none}
+  .journey-contact .cp34-phone small, .journey-contact .quick-mobile-detail > span {color: var(--journey-muted); font-size: .8rem}
+  .journey-contact .cp34-phone bdi, .journey-contact .quick-inline-contact > bdi {
+    direction: ltr; font-size: 1.12rem; letter-spacing: .025em; color: var(--journey-ink); font-variant-numeric: tabular-nums;
+  }
+  .journey-contact .cp34-actions .cp34-change, .journey-contact .quick-inline-contact > .back:first-of-type {
+    justify-self: start; width: auto; margin: 0; padding: 4px 0; min-height: 36px; border: 0;
+    background: transparent; color: var(--journey-accent); font-weight: 650; box-shadow: none;
+  }
+  .journey-contact .cp34-action-list {padding-block-start: 12px; border-block-start: 1px solid var(--journey-line)}
+  .journey-contact .cp34-actions .cp34-history {background: var(--journey-paper); color: var(--journey-accent)}
+  .booking-journey .journey-contact > .back {color: var(--journey-accent)}
+  .booking-journey .journey-field > span:first-child > small {display: inline; margin-inline-start: 5px}
+  .booking-journey .journey-error {margin: 0; color: #a32637; font-size: .86rem}
+  .asman-dark .booking-journey .journey-error {color: #ffb6bd}
+  .journey-contact .quick-mobile-detail {margin-bottom: 14px}
+  .journey-contact .quick-inline-contact {display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 5px 10px}
+  .journey-contact .quick-history-strip:not(:empty), .journey-contact > .back, .journey-contact .cp36-history-panel:not([hidden]) {margin-block-start: 10px}
+  .journey-contact .cp36-history-panel {overflow-wrap: anywhere}
+  .booking-journey .journey-vehicle-fields {display: grid; min-width: 0; align-content: start; gap: 15px; margin: 0}
+  .journey-profile label, .journey-profile legend {
+    color: var(--journey-ink); font-size: .87rem; line-height: 1.7; font-weight: 620;
+  }
+  .journey-profile label {display: grid; gap: 5px; min-width: 0; margin: 0}
+  .journey-profile label small {font-weight: 400; color: var(--journey-muted)}
+  .journey-profile input:not(.iran-plate input) {
+    box-sizing: border-box; min-width: 0; width: 100%; min-height: 44px; margin: 0;
+    padding: 8px 12px; border: 1px solid var(--journey-line); border-radius: 8px;
+    background: var(--journey-paper); color: var(--journey-ink); font-size: 1rem; font-weight: 500;
+  }
+  .journey-vehicle-fields :is(.vehicle-picker, .plate-field) {min-width: 0; width: 100%; padding: 0; margin: 0; border: 0}
+  .journey-vehicle-fields legend {padding: 0; margin-bottom: 6px}
+  .journey-vehicle-fields .vehicle-brand-buttons {display: grid; grid-template-columns: repeat(auto-fit,minmax(min(132px,100%),1fr)); gap: 8px}
+  .booking-journey .journey-vehicle-fields .brand-choice {
+    min-width: 0; width: 100%; height: auto; min-height: 60px; margin: 0; padding: 9px 12px;
+    display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center;
+    gap: 8px; border: 1px solid var(--journey-line); border-radius: 9px; background: var(--journey-paper);
+    color: var(--journey-ink); box-shadow: none; overflow-wrap: anywhere;
+  }
+  .journey-vehicle-fields .brand-choice strong {font-size: .87rem}
+  .booking-journey .journey-vehicle-fields .brand-logo-image {width: 60px; height: 30px; object-fit: contain; background: white; border-radius: 4px}
+  .journey-vehicle-fields .brand-choice.selected {outline: 2px solid var(--journey-accent); outline-offset: -2px}
+  .booking-journey .picked-vehicle {
+    padding: 10px; gap: 4px 10px; border-inline-start: 3px solid var(--journey-accent);
+    color: var(--journey-ink); background: var(--journey-wash);
+  }
+  .booking-journey .picked-vehicle :is(small,.back) {color: var(--journey-accent)}
+  .sidebar-layout:has(.booking-overlay .booking-journey) {overflow-x: clip}
+  .sidebar-layout:has(.booking-overlay .booking-journey) :is(.floating-new-booking,.floating-calendar,.mobile-operator-nav) {visibility: hidden}
+  .journey-vehicle-fields .quick-plate-center {display: block; margin: 0}
+  .journey-unit {position: relative; display: block}
+  .journey-profile .journey-unit input {padding-right: 65px}
+  .journey-unit > span {position: absolute; top: 50%; right: 12px; transform: translateY(-50%); color: var(--journey-muted); font-size: .78rem; pointer-events: none}
+  .journey-vehicle-fields input[name=vin] {letter-spacing: .06em}
+  .journey-vehicle-fields input[name=vin]::placeholder {text-align: right; letter-spacing: normal; font-size: .8rem}
+  .booking-journey .journey-actions, .booking-journey .quick-actions, .booking-journey .receipt-bottom-actions {
+    display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px;
+    padding-block-start: 14px; border-block-start: 1px solid var(--journey-line);
+  }
+  .booking-journey .quick-actions > .back {margin-inline-end: auto}
+  .booking-journey .primary {min-height: 44px; border-radius: 9px; font-weight: 700}
+  .booking-journey :is(button,input,textarea,select,summary):focus-visible {outline: 3px solid var(--journey-accent); outline-offset: 2px}
+  .booking-journey .customer-mobile-first, .booking-journey.quick-booking .quick-mobile {
+    box-sizing: border-box; display: grid; align-content: start; gap: 14px;
+    margin: 14px auto; padding: var(--journey-pad); width: min(100%, 27rem);
+    background: var(--journey-wash); border: 1px solid var(--journey-line); border-radius: 13px; text-align: start;
+  }
+  .booking-journey .customer-mobile-first h2 {margin: 0}
+  .booking-journey :is(.customer-mobile-first,.quick-mobile) input {font-size: 1.1rem; font-variant-numeric: tabular-nums; min-height: 46px}
+  .booking-journey .branch-recommendations .service {
+    text-align: start; border-radius: 10px; padding: 14px; min-height: 66px;
+    background: var(--journey-paper); border: 1px solid var(--journey-line);
+  }
+  .booking-journey .branch-recommendations .service[aria-pressed=true] {background: var(--journey-selected); border-color: var(--journey-accent)}
+  .booking-journey :is(.guided-issues,.service-browser,.selected-services,.customer-no-times) {
+    border-radius: 14px; border: 1px solid var(--journey-line); box-shadow: none; background: var(--journey-paper);
+  }
+  .booking-journey .issue-chat-head, .booking-journey .quick-case-summary, .booking-journey .quick-contact {
+    padding: 12px 16px; background: var(--journey-wash); color: var(--journey-ink); border-color: var(--journey-line);
+  }
+  .booking-journey .issue-chat-log {background: var(--journey-paper)}
+  .booking-journey .issue-chat-footer, .booking-journey .selection-action {border-block-start: 1px solid var(--journey-line)}
+  .booking-journey .selected-services {background: var(--journey-wash)}
+  .booking-journey .operator-service-results button {min-height: 52px; border-radius: 9px}
+  .booking-journey .quick-tabs button {min-height: 40px}
+  .booking-journey .quick-stage-title {margin: 16px 0 12px; color: var(--journey-ink); font-size: 1.15rem}
+  .booking-journey .asman-slot-calendar {
+    width: 100%; max-width: none; box-sizing: border-box; display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; gap: var(--journey-pad);
+    padding: 14px; margin: 10px 0; border: 1px solid var(--journey-line); border-radius: 13px; background: var(--journey-paper);
+  }
+  .journey-calendar-days, .booking-journey .asman-day-times {min-width: 0}
+  .booking-journey .asman-day-times, .booking-journey .asman-slot-calendar > small {
+    margin: 0; padding: 12px; background: var(--journey-wash); border-radius: 9px; color: var(--journey-ink);
+  }
+  .booking-journey .asman-time-grid {display: grid; grid-template-columns: repeat(auto-fit,minmax(min(68px,100%),1fr)); gap: 6px}
+  .booking-journey .asman-time-grid button {width: 100%; margin: 0; min-height: 42px}
+  .booking-journey .booking-receipt {
+    border-radius: 14px; border: 1px solid var(--journey-line); box-shadow: none; background: var(--journey-paper);
+  }
+  .booking-journey .booking-receipt .receipt-header {background: var(--journey-wash); border-bottom: 1px solid var(--journey-line)}
+  .booking-journey .booking-receipt .receipt-code {border-inline-start: 3px solid var(--journey-accent); color: var(--journey-ink); font-variant-numeric: tabular-nums}
+  @container booking-journey (max-width: 690px) {
+    .booking-journey .journey-profile, .booking-journey .asman-slot-calendar {grid-template-columns: minmax(0,1fr)}
+    .journey-profile > .journey-contact {border-inline-end: 0; border-block-end: 1px solid var(--journey-line); border-radius: 14px 14px 0 0}
+    .journey-profile > section {padding: 15px}
+    .journey-contact .cp34-actions {gap: 10px}
+    .journey-contact .cp34-phone .cp34-change {margin-inline-start: auto}
+  }
+  @container booking-journey (max-width: 500px) {
+    .booking-journey .journey-steps {padding: 10px 3px; gap: 3px}
+    .booking-journey .journey-steps li {flex-flow: column; text-align: center; gap: 3px; font-size: .7rem}
+    .journey-steps li:not(:last-child)::after {display: none}
+    .booking-journey .journey-vehicle-fields .brand-choice {min-height: 48px; padding: 7px 10px}
+    .journey-vehicle-fields .vehicle-brand-buttons {grid-template-columns: repeat(auto-fit,minmax(min(100%,100px),1fr))}
+    .booking-journey .journey-vehicle-fields .brand-logo-image {width: 44px; height: 26px}
+    .booking-journey .journey-actions .primary {width: 100%; justify-content: center}
+    .booking-journey .asman-slot-calendar {padding: 8px; gap: 10px}
+  }
+}
+@media print { .journey-steps {display: none} }
