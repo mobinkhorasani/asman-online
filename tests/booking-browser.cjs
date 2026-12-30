@@ -51,6 +51,18 @@ module.exports=async function run(app,cookie,setupDashboard){
    }
    await phone.locator('input').first().fill('09000000000');
    await phone.evaluate(f=>f.requestSubmit());await page.locator(view==='dealer'?'.quick-car-choice':'.cp34-car-choice').first().click();
+   const profile=page.locator('.journey-profile');
+   for(const width of [1280,768,390,320]){
+    await page.setViewportSize({width,height:900});
+    const aligned=await profile.evaluate(panel=>{
+     const contact=panel.querySelector('.journey-contact').getBoundingClientRect();
+     const vehicle=panel.querySelector('.journey-vehicle').getBoundingClientRect();
+     return {stacked:vehicle.top>=contact.bottom-1,fits:panel.scrollWidth<=panel.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1};
+    });
+    assert.ok(aligned.fits,view+' profile exceeds '+width+'px');
+    if(width===1280||width<=390)assert.equal(aligned.stacked,width<=390);
+   }
+   await page.setViewportSize({width:1380,height:950});
    if(view==='dealer'){
     await page.getByLabel('کارکرد خودرو · کیلومتر',{exact:true}).fill('15500');
     await click('انتخاب خدمات');
